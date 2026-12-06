@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"heavy"}catch(e){}</script>
+<title>Man Made Easy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Prompt:wght@600;700&family=Kanit:wght@600;700&family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/themes.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/pages/plan.css">
+<link rel="stylesheet" href="css/pages/trend.css">
+<link rel="stylesheet" href="css/pages/agent.css">
+<link rel="stylesheet" href="css/pages/sharepoint.css">
+</head>
+<body>
+<aside>
+  <div class="brand"><svg class="logo-flower" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor" fill-opacity=".8"><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(0 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(72 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(144 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(216 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#f3a38b"/></svg><svg class="logo-dagger" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(45 20 20)" fill="currentColor"><path d="M20 1l4.5 7V24h-9V8z"/><rect x="10" y="24" width="20" height="3.2" rx="1.6"/><rect x="18" y="27" width="4" height="8"/><circle cx="20" cy="37" r="2.4"/></g></svg><svg class="logo-swords" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><g transform="rotate(45 20 20)"><path d="M20 1.5l2.6 4V26h-5.2V5.5z"/><rect x="13.5" y="26" width="13" height="3" rx="1.5"/><rect x="18.3" y="29" width="3.4" height="7"/></g><g transform="rotate(-45 20 20)"><path d="M20 1.5l2.6 4V26h-5.2V5.5z"/><rect x="13.5" y="26" width="13" height="3" rx="1.5"/><rect x="18.3" y="29" width="3.4" height="7"/></g></g></svg><svg class="logo-star" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 2Q22.5 17.5 38 20Q22.5 22.5 20 38Q17.5 22.5 2 20Q17.5 17.5 20 2Z"/><path fill="currentColor" fill-opacity=".6" d="M32 4Q33 8 37 9Q33 10 32 14Q31 10 27 9Q31 8 32 4Z"/></svg><svg class="logo-kuromi" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><path d="M9 21Q1 6 10 2Q15 10 17 17Z"/><path d="M31 21Q39 6 30 2Q25 10 23 17Z"/><ellipse cx="20" cy="26" rx="14" ry="11"/></g><circle cx="20" cy="17" r="4" fill="#ff4fa3"/><circle cx="18.6" cy="16.6" r=".9" fill="#1d0c2e"/><circle cx="21.4" cy="16.6" r=".9" fill="#1d0c2e"/><circle cx="14.5" cy="26" r="1.8" fill="#1d0c2e"/><circle cx="25.5" cy="26" r="1.8" fill="#1d0c2e"/><path d="M17 31Q20 33.5 23 31" stroke="#1d0c2e" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><svg class="logo-leaf" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M34 6C16 6 6 15 6 27c0 3 1 5 3 7 2-12 10-18 19-21-8 5-14 12-16 22 12 0 23-8 22-29z"/></svg><svg class="logo-kobe" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor" font-family="Prompt,Anuphan,sans-serif">24</text></svg><span>Man Made Easy</span></div>
+  <button type="button" class="prof" id="profBtn" title="แก้ไขโปรไฟล์"><span class="av" id="profAv"></span><span class="pn" id="profName"></span></button>
+  <button type="button" class="tog" id="sideTog" aria-expanded="true" aria-controls="mainnav" title="ย่อ/ขยายเมนู" aria-label="ย่อ/ขยายเมนู"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"/></svg><span>ย่อเมนู</span></button>
+  <div class="themes"><span class="tl" id="themeLbl">ธีม</span><button type="button" class="tb" id="themeBtn" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="themeLbl themeBtn"></button><ul class="menu" id="themeMenu" role="listbox" aria-labelledby="themeLbl" hidden><li role="presentation"><button type="button" role="option" data-t="heavy" aria-selected="false"><i class="sw sw-heavy"></i><span>Heavy Serenade</span></button></li><li role="presentation"><button type="button" role="option" data-t="blue" aria-selected="false"><i class="sw sw-blue"></i><span>Blue Valentine</span></button></li><li role="presentation"><button type="button" role="option" data-t="matcha" aria-selected="false"><i class="sw sw-matcha"></i><span>Matcha</span></button></li><li role="presentation"><button type="button" role="option" data-t="kuromi" aria-selected="false"><i class="sw sw-kuromi"></i><span>Kuromi</span></button></li><li role="presentation"><button type="button" role="option" data-t="solo" aria-selected="false"><i class="sw sw-solo"></i><span>Solo Leveling</span></button></li><li role="presentation"><button type="button" role="option" data-t="dark" aria-selected="false"><i class="sw sw-dark"></i><span>Dark</span></button></li><li role="presentation"><button type="button" role="option" data-t="kobe" aria-selected="false"><i class="sw sw-kobe"></i><span>Kobe Bryant</span></button></li><li role="presentation"><button type="button" role="option" data-t="sao" aria-selected="false"><i class="sw sw-sao"></i><span>Sword Art Online</span></button></li></ul></div>
+  <svg class="waves" viewBox="0 0 240 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" fill-opacity=".07" d="M0 30c30-14 60-14 90 0s60 14 90 0 40-10 60-4v44H0z"/><path fill="#fff" fill-opacity=".1" d="M0 44c30-12 60-12 90 0s60 12 90 0 40-8 60-3v29H0z"/></svg>
+  <nav aria-label="เมนูหลัก" id="mainnav"></nav>
+</aside>
+
+<main>
+  <div id="view"></div>
+  <p class="note">* ข้อมูลเป็นตัวอย่างเพื่อการออกแบบ รายการที่เพิ่ม/แก้ไขจะถูกเก็บในเบราว์เซอร์นี้</p>
+</main>
+
+<div id="dialogs">
+<dialog id="pfdlg">
+  <form method="dialog" id="pfForm">
+    <div class="pv"><h2 style="font-size:18px">โปรไฟล์</h2><button type="button" class="av" id="pfAv" title="คลิกเพื่ออัปโหลดรูป" aria-label="อัปโหลดรูปโปรไฟล์"></button></div>
+    <div class="pd"><b id="pfName" style="font-size:17px"></b><span style="color:var(--muted);font-size:13px">คลิกที่รูปเพื่ออัปโหลดรูปใหม่</span><button type="button" class="sm" id="pfDel">ลบรูป</button></div>
+    <input type="file" id="pfFile" accept="image/*" hidden>
+    <div class="btns"><button type="button" class="danger" id="pfOut" style="margin-right:auto">ออกจากระบบ</button><button value="close">ปิด</button></div>
+  </form>
+</dialog>
+
+<dialog id="cdlg">
+  <form method="dialog">
+    <h2>ยืนยันการลบ</h2>
+    <p id="cMsg"></p>
+    <div class="btns"><button value="no" autofocus>ยกเลิก</button><button value="yes" class="danger">ลบ</button></div>
+  </form>
+</dialog>
+</div>
+
+<script src="config.js"></script>
+<script src="roles.js"></script>
+<script src="js/core.js?v=2"></script>
+<script src="js/api.js"></script>
+<script src="js/pages/finance.js"></script>
+<script src="js/pages/plan.js"></script>
+<script src="js/pages/lyfta.js"></script>
+<script src="js/pages/asset.js"></script>
+<script src="js/pages/news.js"></script>
+<script src="js/pages/trend.js"></script>
+<script src="js/pages/agent.js"></script>
+<script src="js/pages/sp.js"></script>
+<script src="js/shell.js"></script>
+</body>
+</html>

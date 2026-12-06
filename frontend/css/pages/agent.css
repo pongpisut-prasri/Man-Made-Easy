@@ -1,0 +1,34 @@
+#skdlg{width:min(980px,96vw);max-height:92vh;overflow:auto}
+.agwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
+.agform{display:flex;flex-direction:column;gap:12px}
+.agform label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+.agform input,.agform textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--card);resize:vertical}
+.skgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-bottom:16px}
+.skcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.skcard.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--ring)}
+.skcard b{overflow-wrap:anywhere}
+.skcard p{color:var(--muted);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.skcard .acts{margin-top:auto;padding-top:6px;flex-wrap:wrap;gap:6px}
+.skcard .acts button{height:30px} /* ปุ่มไอคอนในการ์ดสูงเท่ากัน */
+.skhint{color:var(--muted);font-size:13px;margin:-2px 0 0}
+.skhd{font-size:14px;color:var(--muted);margin-bottom:6px}
+.skpal{display:flex;gap:8px;flex-wrap:wrap}
+.skpal button{border-radius:99px;cursor:grab;font-weight:600;color:var(--accent);border-style:dashed}
+.skzone{display:flex;flex-direction:column;gap:10px;min-height:90px;padding:10px;border:2px dashed var(--line);border-radius:12px}
+.skzone.over{border-color:var(--accent);background:var(--tint)}
+.skzone .empty{color:var(--muted);font-size:14px;text-align:center;margin:auto}
+.skblk{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.skblk.drag{opacity:.4}.skblk.tgt{border-color:var(--accent);box-shadow:0 -3px 0 var(--accent)}
+.skblk select{font:inherit;padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+.skblk header{display:flex;align-items:center;gap:8px;font-weight:700;cursor:grab}
+.skblk header .grip{color:var(--muted);letter-spacing:-2px}
+.skblk header button{margin-left:auto}
+.skout{white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.55 ui-monospace,Consolas,monospace;background:var(--tint);color:var(--tint-ink);border-radius:10px;padding:12px;min-height:200px;margin:0}
+
+/* ช่องค้นหา Agent */
+.sksearch{position:relative;max-width:360px;margin-bottom:14px}
+.sksearch svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:none;stroke:var(--muted);stroke-width:2;stroke-linecap:round;pointer-events:none}
+.sksearch input{width:100%;font:inherit;padding:9px 14px 9px 42px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.sksearch input::placeholder{color:var(--muted)}
+.sksearch input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
+.sksearch:focus-within svg{stroke:var(--accent)}

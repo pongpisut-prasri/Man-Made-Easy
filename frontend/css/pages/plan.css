@@ -1,0 +1,54 @@
+.step.todo{cursor:default}
+/* Workflow: ไทม์ไลน์แนวตั้ง — โหนดเลขลำดับ + เส้นเชื่อม + การ์ดของแต่ละขั้นตอน
+   เสร็จแล้ว = โหนดเขียว ✓ เส้นเชื่อมเขียว / ปัจจุบัน = ขั้นแรกที่ยังไม่เสร็จ (ไฮไลต์) / รอทำ = สีจาง */
+.cards{display:flex;flex-direction:column;counter-reset:s;margin-bottom:8px}
+.cards > p{margin:0}
+.cards .step{counter-increment:s;position:relative;margin:0 0 22px 54px;padding:14px;border-radius:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 3px rgba(20,32,46,.08)}
+.cards .step:last-child{margin-bottom:0}
+.cards .step::before{content:counter(s);position:absolute;left:-54px;top:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--card);border:2px solid var(--line);color:var(--muted);z-index:1}
+.cards .step::after{content:"";position:absolute;left:-37px;top:44px;bottom:-22px;width:2px;background:var(--line)}
+.cards .step:last-child::after{display:none}
+.cards .step.done{border-color:var(--accent);background:var(--done-bg)}
+.cards .step.done::before{content:"✓";background:var(--accent);border-color:var(--accent);color:#fff}
+.cards .step.done::after{background:var(--accent)}
+.cards .step.current{border-color:var(--accent);background:var(--cur-bg);box-shadow:0 0 0 1px var(--accent),0 8px 22px rgba(var(--glow),.28)} /* เส้นหนาขึ้นด้วย shadow เพื่อไม่ให้ขอบเลื่อนเทียบการ์ดอื่น */
+.cards .step.current::before{width:42px;height:42px;left:-58px;top:6px;font-size:18px;background:var(--accent);border-color:var(--accent);color:#fff;animation:pulse 1.8s ease-out infinite}
+.cards .step.current::after{left:-37px;top:48px}
+.cards .step.current .srow > .t{font-size:18px;color:var(--ink)}
+.cards .step.current .tag.doing{background:var(--accent);color:#fff;font-weight:700}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--glow),.55)}100%{box-shadow:0 0 0 14px rgba(var(--glow),0)}}
+@media (prefers-reduced-motion:reduce){.cards .step.current::before{animation:none}}
+.cards .step:not(.done):not(.current) .t{color:var(--muted)}
+.cards .srow{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"c t a";align-items:center;gap:8px}
+.cards .srow .num{display:none}
+.cards .srow .acts{grid-area:a;justify-self:end}
+.cards .srow > input{grid-area:c}
+.cards .srow .t{grid-area:t;font-weight:600;font-size:16px}
+.cards .subs{margin:0;padding-left:12px}
+.subs{margin:8px 0 2px 36px;padding-left:14px;border-left:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.ssub{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;font-size:14px}
+.step .ssub .t{flex:1 1 90px;min-width:0;overflow-wrap:anywhere} /* .step .t ด้านล่างมีค่าเท่ากัน จึงต้องระบุให้เจาะจงกว่า */
+.ssub.done .t{text-decoration:line-through;color:var(--muted)}
+.ssub input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.cnt{color:var(--muted);font-weight:400}
+.step{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;cursor:grab}
+.step .num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--tint-ink);font-weight:700;font-size:13px;flex-shrink:0}
+.step .t{flex:1;min-width:0;overflow-wrap:anywhere}
+.step.done .t{text-decoration:line-through;color:var(--muted)}
+.step.dragging{opacity:.4}
+.step.over{border-color:var(--accent);box-shadow:0 0 0 2px var(--ring)}
+.step input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.step button:disabled{opacity:.35;cursor:default}
+
+.tag{font-size:12px;padding:2px 10px;border-radius:99px;background:var(--line);color:var(--muted);white-space:nowrap}
+.tag.doing{background:var(--tint);color:var(--tint-ink)}
+.tag.done{background:var(--accent);color:#fff}
+@media(max-width:700px){
+  .cards .step{margin-left:40px;padding:10px}
+  .cards .step::before{left:-40px;width:30px;height:30px;font-size:14px}
+  .cards .step::after{left:-26px;top:38px}
+  .cards .step.current::before{width:34px;height:34px;left:-44px;top:6px;font-size:15px}
+  .cards .step.current::after{left:-26px;top:42px}
+  .cards .subs{padding-left:8px}
+  .cards .srow{grid-template-columns:auto 1fr;grid-template-areas:"c t" "a a"} /* จอแคบ: ปุ่มลงบรรทัดล่างเพราะที่ไม่พอ */
+}

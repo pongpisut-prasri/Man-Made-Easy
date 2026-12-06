@@ -1,0 +1,104 @@
+/* คอมโพเนนต์กลาง: ปุ่ม การ์ด ตาราง แท็บ ไดอะล็อก ฯลฯ */
+h1{font-size:26px}
+.sub{color:var(--muted);margin:2px 0 22px}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+.card h2{font-size:16px;margin-bottom:14px}
+.total{font-size:30px;font-weight:700}
+.skguide{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--tint);color:var(--tint-ink);font-size:14px}
+.skguide summary{cursor:pointer;font-weight:600}
+.skguide dl{margin:8px 0 2px;display:grid;gap:8px}
+.skguide dt{font-weight:700}
+.skguide dd{margin:0;color:var(--ink)}
+.skguide dd i{display:block;color:var(--muted);font-style:normal;font-size:13px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.row small{color:var(--muted);display:block}
+.row b{white-space:nowrap}
+.donut{display:flex;align-items:center;gap:28px;flex-wrap:wrap}
+.donut svg{width:220px;height:220px;transform:rotate(-90deg);flex-shrink:0}
+.legend{flex:1;min-width:220px;display:flex;flex-direction:column;gap:10px;list-style:none;padding:0}
+.legend li{display:flex;align-items:center;gap:10px}
+.legend li i{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+.legend li span{margin-left:auto;text-align:right}
+.legend li small{color:var(--muted);margin-left:6px}
+.top{background:var(--tint);color:var(--tint-ink);padding:10px 14px;border-radius:10px;margin-bottom:16px;font-weight:600}
+.note{color:var(--muted);font-size:12px}
+section[hidden]{display:none}
+:root{--up:#15803d;--down:#c62828}
+[data-theme=solo],[data-theme=sao],[data-theme=kuromi],[data-theme=dark]{--up:#4ade80;--down:#ff6b6b}
+.pct{font-weight:700;white-space:nowrap}.pct.up{color:var(--up)}.pct.down{color:var(--down)}
+.tbl{overflow-x:auto}
+.tbl table{width:100%;border-collapse:collapse;min-width:640px}
+.tbl td{overflow-wrap:anywhere}
+.tbl th,.tbl td{padding:10px 8px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+.tbl thead th{border-top:0;font-size:13px;color:var(--muted);font-weight:600}
+.tbl tbody th{font-weight:700}
+.tbl tfoot th,.tbl tfoot td{border-top:2px solid var(--line)}
+.tbl input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.tbl .n{text-align:right;white-space:nowrap}
+.tbl small{color:var(--muted)}
+.tbl td.acts{display:table-cell;white-space:nowrap;text-align:right}
+.tbl td.acts .ic{margin-left:6px}
+#page-news a,#page-trend a{color:var(--tint-ink);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.stat span{display:block;font-size:13px;color:var(--muted)}
+.stat b{display:block;font-size:22px;margin-top:2px}
+.stat small{color:var(--muted)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.tabs button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:10px 16px;color:var(--muted);font-weight:600}
+.tabs button[aria-selected=true]{color:var(--accent);border-bottom-color:var(--accent)}
+.sec{font-size:18px;margin:8px 0 12px}
+/* ความเงาของปุ่มหลักต่อธีม (ใช้ร่วมกันทุกปุ่ม) */
+:root{--btn-glow:none}
+[data-theme=kuromi]{--btn-glow:0 2px 12px rgba(200,35,159,.5)}
+[data-theme=kobe]{--btn-glow:0 2px 10px rgba(85,37,131,.4)}
+[data-theme=sao]{--btn-glow:0 2px 8px rgba(225,29,46,.45)}
+[data-theme=solo]{--btn-glow:0 0 14px rgba(122,86,245,.55)}
+/* ===== Button component: ปุ่มทั้งหมดใช้กฎชุดนี้ ชนิด: (ปกติ) .pri .danger .ic .chip · ขนาด: .sm ===== */
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;font:inherit;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,filter .15s,transform .05s}
+:where(button):hover{border-color:var(--accent)}
+:where(button):active{transform:translateY(1px)}
+button:disabled{opacity:.5;cursor:not-allowed;transform:none}
+h1 button,h2 button{font-size:15px;font-weight:400;font-family:"Anuphan","Sarabun","Noto Sans Thai",system-ui,sans-serif}
+button.sm{padding:3px 9px;font-size:13px}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;box-shadow:var(--btn-glow)}
+button.pri:hover{filter:brightness(1.1)}
+button.danger{background:#dc2626;border-color:#dc2626;color:#fff;font-weight:600}
+button.danger:hover{background:#b91c1c;border-color:#b91c1c}
+.ic{display:inline-grid;place-items:center;padding:6px;line-height:0;color:var(--muted)}
+.ic svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.ic:hover{color:var(--accent);border-color:var(--accent)}
+.ic.del{background:#dc2626;border-color:#dc2626;color:#fff}
+.ic.del:hover{background:#b91c1c;border-color:#b91c1c;color:#fff}
+.acts{display:flex;align-items:center;gap:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 16px;font-weight:600;color:var(--muted)}
+.chip[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:var(--btn-glow)}
+.chip.add{border-style:dashed;color:var(--accent)}
+.bar{height:9px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .2s}
+.srow{display:flex;align-items:center;gap:10px}
+label.lf{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+label.lf input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+dialog fieldset{border:0;padding:0;display:flex;flex-direction:column;gap:8px}
+dialog .seg{flex-direction:row;flex-wrap:wrap}
+dialog .seg legend{width:100%}
+dialog .seg .opt{flex:1;min-width:90px}
+dialog legend{font-size:14px;color:var(--muted);margin-bottom:6px}
+dialog .opt{flex-direction:row;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;color:var(--ink)}
+dialog .opt:has(input:checked){border-color:var(--accent);background:var(--tint)}
+dialog .opt input{padding:0;margin-top:3px;accent-color:var(--accent)}
+dialog .opt span{display:flex;flex-direction:column;gap:2px}
+dialog .opt small{color:var(--muted);font-weight:400}
+dialog select,dialog textarea{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink);background:var(--card)}
+div[hidden],label[hidden],fieldset[hidden]{display:none!important}
+.mlabel{font-size:14px;font-weight:400;color:var(--muted);display:flex;align-items:center;gap:6px}
+.mlabel input{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.acts b{margin-right:6px}
+dialog{margin:auto;border:0;border-radius:14px;padding:22px;width:min(380px,92vw);box-shadow:0 10px 40px rgba(0,0,0,.25)}
+dialog::backdrop{background:rgba(20,32,46,.5)}
+dialog form{display:flex;flex-direction:column;gap:12px}
+dialog label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
+dialog input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.btns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}

@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("theme")||"heavy"}catch(e){}</script>
+<title>เข้าสู่ระบบ · Man Made Easy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Prompt:wght@600;700&family=Kanit:wght@600;700&family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f1fb; --card:#fff; --ink:#232246; --muted:#6b6a8a; --line:#e3e1f0;
+  --side:#232a6e; --side-ink:#d6d8f5; --accent:#4f56c4; --err:#c2410c;
+  --c1:#3b3f94; --c2:#6c74c9; --c3:#b9a7e6; --c4:#f3a38b; --c5:#9fd8ea; --c6:#a8e6d8;
+  --tint:#ebe9fb; --tint-ink:#3a3f94; --ring:#b3b8f0; --done-bg:#f5f4fd; --cur-bg:#dcdbf7; --glow:79,86,196;
+  --side-bg:radial-gradient(circle at 18% 12%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 72% 22%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 42% 40%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 86% 58%,rgba(255,255,255,0.8) 0 1px,transparent 1.6px),radial-gradient(circle at 25% 72%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 60% 85%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 10% 48%,rgba(255,255,255,0.5) 0 1px,transparent 1.6px),linear-gradient(180deg,#232a6e 0%,#3d3f93 55%,#7a6bb5 100%); --nav-bar:#f3a38b; --brand-ink:#e5dcff;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(185,167,230,.35),transparent 45%),radial-gradient(circle at 0% 100%,rgba(159,216,234,.3),transparent 40%);
+  color-scheme:light;
+}
+[data-theme=solo]{--bg:#07070f;--card:#12132a;--ink:#e8eaff;--muted:#8f93c0;--line:#272a52;--accent:#7a56f5;--tint:#1e1a47;--tint-ink:#c9b9ff;--ring:#5b43c8;--done-bg:#15143a;--cur-bg:#241c63;--glow:122,86,245;
+  --side-bg:radial-gradient(circle at 50% 105%,rgba(122,86,245,.45),transparent 55%),linear-gradient(180deg,#0e0e24,#04040c);--side-ink:#aab0dc;--nav-bar:#a78bfa;--brand-ink:#c4b5fd;
+  --c1:#7a56f5;--c2:#3b82f6;--c3:#c084fc;--c4:#22d3ee;--c5:#f472b6;--c6:#64748b;--body-img:none;color-scheme:dark}
+/* SAO: ช่วงเริ่มเรื่อง — ออกจากระบบไม่ได้ (System Announcement สีแดง + ลายเฮกซะกอน) */
+[data-theme=sao]{--bg:#120709;--card:#1d0d10;--ink:#f6eaeb;--muted:#bb9ea1;--line:#4a1d22;--accent:#e11d2e;--tint:#3a1015;--tint-ink:#ffb3ba;--ring:#a31824;--done-bg:#2a0f13;--cur-bg:#4a1219;--glow:225,29,46;
+  --side-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23e11d2e' stroke-opacity='.14' stroke-width='2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23e11d2e' stroke-opacity='.14' stroke-width='2'/%3E%3C/svg%3E"),linear-gradient(180deg,#1c0609,#070203);--side-ink:#d9b8bc;--nav-bar:#ff5a66;--brand-ink:#ffb3ba;
+  --c1:#e11d2e;--c2:#fb923c;--c3:#fcd34d;--c4:#9ca3af;--c5:#fca5a5;--c6:#7f1d1d;color-scheme:dark}
+/* Blue Valentine: น้ำเงินรอยัลเข้ม + ฟ้าน้ำแข็ง/เงิน ตามปกอัลบั้ม */
+[data-theme=blue]{--bg:#eef3fc;--card:#fff;--ink:#0f1b3d;--muted:#5a6788;--line:#dde5f3;--accent:#1f46c9;--tint:#e3ebfd;--tint-ink:#17359b;--ring:#9db6f2;--done-bg:#f3f6fd;--cur-bg:#d5e1fb;--glow:31,70,201;
+  --side-bg:radial-gradient(circle at 15% 10%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 70% 18%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 40% 38%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 88% 55%,rgba(255,255,255,0.8) 0 1px,transparent 1.6px),radial-gradient(circle at 22% 70%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 62% 84%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 8% 46%,rgba(255,255,255,0.5) 0 1px,transparent 1.6px),linear-gradient(180deg,#081660 0%,#1a3bc4 60%,#3a60dc 100%);--side-ink:#d9e4ff;--nav-bar:#cfe3ff;--brand-ink:#e6f0ff;
+  --c1:#14308f;--c2:#2f5bdc;--c3:#7ba3ff;--c4:#b9c6d9;--c5:#5cc8f0;--c6:#8a93b8;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(158,192,255,.4),transparent 45%),radial-gradient(circle at 0% 100%,rgba(207,227,255,.5),transparent 40%);color-scheme:light}
+/* Kuromi: ดำ-ม่วงเข้ม + ชมพูสด ลายหัวใจ */
+[data-theme=kuromi]{--bg:#14081f;--card:#1f0f2e;--ink:#f7ecff;--muted:#b79ccb;--line:#3d2357;--accent:#c8239f;--tint:#3a1442;--tint-ink:#ffb6e6;--ring:#9b2c86;--done-bg:#261238;--cur-bg:#43174f;--glow:200,35,159;
+  --side-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 32C10 24 10 14 16 14c3 0 5 2 6 4 1-2 3-4 6-4 6 0 6 10-6 18z' fill='%23ff4fa3' fill-opacity='.13'/%3E%3C/svg%3E"),linear-gradient(180deg,#1d0c2e,#08030f);--side-ink:#d9bfe8;--nav-bar:#ff5cb8;--brand-ink:#ffd1ee;
+  --c1:#c8239f;--c2:#8b5cf6;--c3:#ff7ac6;--c4:#e9d5ff;--c5:#4c1d95;--c6:#9ca3af;
+  --body-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 32C10 24 10 14 16 14c3 0 5 2 6 4 1-2 3-4 6-4 6 0 6 10-6 18z' fill='%23ff4fa3' fill-opacity='.06'/%3E%3C/svg%3E");color-scheme:dark}
+.logo-star,.logo-kuromi{display:none}
+[data-theme=blue] .logo-flower,[data-theme=kuromi] .logo-flower,[data-theme=blue] .waves,[data-theme=kuromi] .waves{display:none}
+[data-theme=blue] .logo-star,[data-theme=kuromi] .logo-kuromi{display:block}
+.sw-blue{background:linear-gradient(135deg,#cfe3ff,#14308f)}
+.sw-kuromi{background:linear-gradient(135deg,#ff5cb8,#1d0c2e)}
+/* Dark: เทาถ่านเข้ม + น้ำเงินสว่าง ใช้สบายตาตอนกลางคืน */
+[data-theme=dark]{--bg:#0f1115;--card:#181b21;--ink:#e7e9ee;--muted:#9aa1ad;--line:#2a2f38;--accent:#3b76e8;--tint:#1b2740;--tint-ink:#a9c6ff;--ring:#4467b8;--done-bg:#14181f;--cur-bg:#1d2b47;--glow:59,118,232;
+  --side-bg:linear-gradient(180deg,#171a20,#0b0d11);--side-ink:#b4bac6;--nav-bar:#6ea0ff;--brand-ink:#cfe0ff;
+  --c1:#3b76e8;--c2:#22b8a6;--c3:#f2a33a;--c4:#a78bfa;--c5:#f06b8a;--c6:#8a93a3;--body-img:none;color-scheme:dark}
+[data-theme=dark] .waves{display:none}
+.sw-dark{background:linear-gradient(135deg,#6ea0ff,#0b0d11)}
+/* ฟอนต์หัวข้อตามธีม (เนื้อหาและตารางยังใช้ Anuphan) */
+:root{--hf:"Anuphan"}
+[data-theme=heavy]{--hf:"Mitr","Anuphan"}
+[data-theme=solo],[data-theme=sao]{--hf:"Prompt","Anuphan"}
+[data-theme=kuromi]{--hf:"Kanit","Anuphan"}
+[data-theme=dark]{--hf:"IBM Plex Sans Thai","Anuphan"}
+h1,h2,.brand,.hero h1,.hero b{font-family:var(--hf),"Sarabun","Noto Sans Thai",sans-serif}
+/* Matcha: เขียวมัทฉะ + ครีมนม */
+[data-theme=matcha]{--bg:#f1f5ea;--card:#fff;--ink:#22301f;--muted:#667260;--line:#dfe6d3;--accent:#4a7c2f;--tint:#e6f0d5;--tint-ink:#2f5219;--ring:#a8c97f;--done-bg:#f4f8ec;--cur-bg:#dcebc2;--glow:74,124,47;
+  --side-bg:radial-gradient(circle at 20% 14%,rgba(255,255,255,0.5) 0 1px,transparent 1.6px),radial-gradient(circle at 74% 26%,rgba(255,255,255,0.4) 0 1px,transparent 1.6px),radial-gradient(circle at 40% 44%,rgba(255,255,255,0.35) 0 1px,transparent 1.6px),radial-gradient(circle at 84% 62%,rgba(255,255,255,0.45) 0 1px,transparent 1.6px),radial-gradient(circle at 24% 76%,rgba(255,255,255,0.4) 0 1px,transparent 1.6px),linear-gradient(180deg,#2d4620 0%,#4a6b30 60%,#7a9a55 100%);--side-ink:#e3edd3;--nav-bar:#d9f0a8;--brand-ink:#eaf6cf;
+  --c1:#3f6b2a;--c2:#7aa84e;--c3:#c3d97a;--c4:#e9d8a6;--c5:#8b6b4a;--c6:#9fb3a0;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(195,217,122,.3),transparent 45%),radial-gradient(circle at 0% 100%,rgba(233,216,166,.35),transparent 40%);color-scheme:light}
+.logo-leaf{display:none}
+[data-theme=matcha] .logo-flower,[data-theme=matcha] .waves{display:none}
+[data-theme=matcha] .logo-leaf{display:block}
+.sw-matcha{background:linear-gradient(135deg,#c3d97a,#2d4620)}
+/* Kobe Bryant: ม่วง-ทอง Lakers + เลข 24 */
+[data-theme=kobe]{--bg:#f5f0fa;--card:#fff;--ink:#1f1233;--muted:#6a5f7a;--line:#e5dcf0;--accent:#552583;--tint:#efe6f8;--tint-ink:#3d1a63;--ring:#c4a3e8;--done-bg:#f7f2fb;--cur-bg:#e7d9f5;--glow:85,37,131;
+  --side-bg:linear-gradient(180deg,#1b0a30 0%,#3b1a63 55%,#552583 100%);--side-ink:#e6dcf3;--nav-bar:#fdb927;--brand-ink:#fdb927;
+  --c1:#552583;--c2:#fdb927;--c3:#9b6bd1;--c4:#2b2b2b;--c5:#f3d98b;--c6:#7a7a8c;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(253,185,39,.22),transparent 45%),radial-gradient(circle at 0% 100%,rgba(155,107,209,.2),transparent 40%);color-scheme:light}
+[data-theme=kobe]{--hf:"Prompt","Anuphan"}
+.logo-kobe{display:none}
+[data-theme=kobe] .logo-flower,[data-theme=kobe] .waves{display:none}
+[data-theme=kobe] .logo-kobe{display:block}
+.sw-kobe{background:linear-gradient(135deg,#fdb927,#552583)}
+*{box-sizing:border-box;margin:0}
+body{font-family:"Anuphan","Sarabun","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;display:grid;grid-template-columns:1fr 1fr;font-size:15px}
+.hero{position:relative;overflow:hidden;background:var(--side-bg);color:var(--side-ink);padding:48px;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.hero > *{position:relative;z-index:1}
+.hero b{color:#fff;font-size:28px;display:flex;align-items:center;gap:12px}
+.hero b svg{width:60px;height:auto;color:var(--brand-ink)}
+.hero .waves{position:absolute;left:0;right:0;bottom:0;width:100%;height:180px;z-index:0}
+.hero h1{color:#fff;font-size:32px;line-height:1.3}
+.hero ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.hero li::before{content:"✓ ";color:var(--nav-bar)}
+.pane{display:grid;place-items:center;padding:32px 20px}
+.box{width:min(400px,100%);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:22px}
+.tabs button{border:0;background:none;padding:9px;border-radius:8px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+h2{font-size:22px;margin-bottom:4px}
+.sub{color:var(--muted);margin-bottom:18px}
+.google{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.google:hover{background:var(--bg)}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px;margin:18px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+form{display:flex;flex-direction:column;gap:14px}
+label{display:flex;flex-direction:column;gap:5px;font-size:14px;font-weight:600}
+.f{position:relative}
+input{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+input:invalid:not(:placeholder-shown){border-color:var(--err)}
+.f input{padding-right:64px}
+.f button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px}
+.err{color:var(--err);font-size:13px;font-weight:400;min-height:1em}
+/* ความเงาของปุ่มหลักต่อธีม (ใช้ร่วมกันทุกปุ่ม) */
+:root{--btn-glow:none}
+[data-theme=kuromi]{--btn-glow:0 2px 12px rgba(200,35,159,.5)}
+[data-theme=kobe]{--btn-glow:0 2px 10px rgba(85,37,131,.4)}
+[data-theme=sao]{--btn-glow:0 2px 8px rgba(225,29,46,.45)}
+[data-theme=solo]{--btn-glow:0 0 14px rgba(122,86,245,.55)}
+.submit{padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:var(--btn-glow);transition:filter .15s,transform .05s}
+.submit:hover{filter:brightness(1.1)}
+.submit:active{transform:translateY(1px)}
+.submit:disabled{opacity:.6;cursor:wait}
+.link{text-align:right;font-size:13px}
+.link a{color:var(--accent)}
+.msg{font-size:13px;color:var(--err);text-align:center;min-height:1em}
+input{background:var(--card);color:var(--ink)}
+.logo-dagger{display:none}
+[data-theme=solo] .logo-flower{display:none}
+[data-theme=solo] .logo-dagger{display:block}
+.logo-swords{display:none}
+body{background-image:var(--body-img);background-attachment:fixed}
+[data-theme=sao] body{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23e11d2e' stroke-opacity='.14' stroke-width='2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23e11d2e' stroke-opacity='.14' stroke-width='2'/%3E%3C/svg%3E");background-attachment:fixed}
+[data-theme=sao] .ic.del{background:transparent;color:#ff8a93;border-color:#ff5a66}
+[data-theme=sao] .ic.del:hover{background:#e11d2e;color:#fff;border-color:#e11d2e}
+[data-theme=sao] .logo-flower,[data-theme=sao] .logo-dagger{display:none}
+[data-theme=sao] .logo-swords{display:block}
+[data-theme=sao] .waves{display:none}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--ring);outline-offset:2px}
+@media(max-width:800px){body{grid-template-columns:1fr}.hero{display:none}}
+</style>
+</head>
+<body>
+<section class="hero">
+  <b><svg class="logo-flower" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor" fill-opacity=".8"><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(0 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(72 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(144 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(216 20 20)"/><ellipse cx="20" cy="11" rx="4.6" ry="8.5" transform="rotate(288 20 20)"/></g><circle cx="20" cy="20" r="4" fill="#f3a38b"/></svg><svg class="logo-dagger" viewBox="0 0 40 40" aria-hidden="true"><g transform="rotate(45 20 20)" fill="currentColor"><path d="M20 1l4.5 7V24h-9V8z"/><rect x="10" y="24" width="20" height="3.2" rx="1.6"/><rect x="18" y="27" width="4" height="8"/><circle cx="20" cy="37" r="2.4"/></g></svg><svg class="logo-swords" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><g transform="rotate(45 20 20)"><path d="M20 1.5l2.6 4V26h-5.2V5.5z"/><rect x="13.5" y="26" width="13" height="3" rx="1.5"/><rect x="18.3" y="29" width="3.4" height="7"/></g><g transform="rotate(-45 20 20)"><path d="M20 1.5l2.6 4V26h-5.2V5.5z"/><rect x="13.5" y="26" width="13" height="3" rx="1.5"/><rect x="18.3" y="29" width="3.4" height="7"/></g></g></svg><svg class="logo-star" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M20 2Q22.5 17.5 38 20Q22.5 22.5 20 38Q17.5 22.5 2 20Q17.5 17.5 20 2Z"/><path fill="currentColor" fill-opacity=".6" d="M32 4Q33 8 37 9Q33 10 32 14Q31 10 27 9Q31 8 32 4Z"/></svg><svg class="logo-kuromi" viewBox="0 0 40 40" aria-hidden="true"><g fill="currentColor"><path d="M9 21Q1 6 10 2Q15 10 17 17Z"/><path d="M31 21Q39 6 30 2Q25 10 23 17Z"/><ellipse cx="20" cy="26" rx="14" ry="11"/></g><circle cx="20" cy="17" r="4" fill="#ff4fa3"/><circle cx="18.6" cy="16.6" r=".9" fill="#1d0c2e"/><circle cx="21.4" cy="16.6" r=".9" fill="#1d0c2e"/><circle cx="14.5" cy="26" r="1.8" fill="#1d0c2e"/><circle cx="25.5" cy="26" r="1.8" fill="#1d0c2e"/><path d="M17 31Q20 33.5 23 31" stroke="#1d0c2e" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><svg class="logo-leaf" viewBox="0 0 40 40" aria-hidden="true"><path fill="currentColor" d="M34 6C16 6 6 15 6 27c0 3 1 5 3 7 2-12 10-18 19-21-8 5-14 12-16 22 12 0 23-8 22-29z"/></svg><svg class="logo-kobe" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="currentColor" stroke-width="2.4"/><text x="20" y="27" text-anchor="middle" font-size="19" font-weight="800" fill="currentColor" font-family="Prompt,Anuphan,sans-serif">24</text></svg>Man Made Easy</b>
+  <h1>จดทุกเรื่องของชีวิต<br>ให้เห็นภาพชัด</h1>
+  <ul><li>ดูว่าเงินหมดไปกับอะไร</li><li>จัดการค่าใช้จ่ายคงที่</li><li>ติดตามรายจ่ายนอกแผนรายเดือน</li></ul>
+  <svg class="waves" viewBox="0 0 240 70" preserveAspectRatio="none" aria-hidden="true"><path fill="#fff" fill-opacity=".07" d="M0 30c30-14 60-14 90 0s60 14 90 0 40-10 60-4v44H0z"/><path fill="#fff" fill-opacity=".1" d="M0 44c30-12 60-12 90 0s60 12 90 0 40-8 60-3v29H0z"/></svg>
+</section>
+
+<main class="pane">
+  <div class="box">
+    <h2 id="title">เริ่มต้นใช้งาน</h2>
+    <p class="sub" id="sub">เข้าสู่ระบบหรือสมัครสมาชิกด้วยบัญชี Google ของคุณ</p>
+
+    <div id="google" style="display:flex;justify-content:center;min-height:44px"></div>
+    <p class="msg" id="msg" role="alert"></p>
+  </div>
+</main>
+
+<script src="config.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+// ---- เชื่อม auth.routes.ts: POST {apiBase}/login | /register | /google (ตั้งค่าที่ config.js) ----
+const CFG = window.APP_CONFIG || {apiBase: '/api/v1/auth', fields: {accessToken: 'accessToken', refreshToken: 'refreshToken', googleIdToken: 'idToken'}};
+const ROUTE = {login: '/login', register: '/register', google: '/google'};
+const MSG = { // ข้อความตามรหัสสถานะ (ถ้าหลังบ้านส่ง message มาเอง จะใช้ข้อความนั้นก่อนเฉพาะ 400)
+  401: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง', 409: 'อีเมลนี้ถูกใช้งานแล้ว',
+  429: 'พยายามบ่อยเกินไป กรุณารอประมาณ 15 นาทีแล้วลองใหม่', 0: 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่',
+};
+const CODE_MSG = {INVALID_GOOGLE_TOKEN: 'ยืนยันบัญชี Google ไม่สำเร็จ กรุณาลองใหม่', GOOGLE_EMAIL_NOT_VERIFIED: 'อีเมล Google ยังไม่ได้ยืนยัน', ACCOUNT_LINK_CONFLICT: 'อีเมลนี้สมัครด้วยรหัสผ่านไว้แล้ว กรุณาเข้าสู่ระบบด้วยอีเมลและรหัสผ่าน', ACCOUNT_DISABLED: 'บัญชีนี้ถูกปิดใช้งาน', EMAIL_TAKEN: 'อีเมลนี้ถูกใช้งานแล้ว', INVALID_CREDENTIALS: 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'};
+const pwBytes = pw => new TextEncoder().encode(pw).length; // bcrypt รับไม่เกิน 72 bytes (ตัวอักษรไทย 1 ตัว = 3 bytes)
+async function post(path, body){
+  let res;
+  try { res = await fetch(CFG.apiBase + path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)}); }
+  catch { return {ok: false, error: MSG[0]}; }
+  const data = await res.json().catch(() => ({}));
+  return res.ok ? {ok: true, data: data.data || data} : {ok: false, status: res.status, error: CODE_MSG[(data.error || {}).code] || (res.status === 422 && ((data.error || {}).details || []).map(x => x.message).join(', ')) || (res.status === 400 && typeof (data.error || {}).message === 'string' && data.error.message) || MSG[res.status] || 'ดำเนินการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'};
+}
+function saveTokens(d){
+  const f = CFG.fields; if (!d || !d[f.accessToken]) return false;
+  try { localStorage.setItem('auth', JSON.stringify({accessToken: d[f.accessToken], refreshToken: d[f.refreshToken] || ''})); } catch {}
+  return true;
+}
+function initGoogle(){ // ปุ่มทางการของ Google (renderButton): ไม่ติด cooldown ของ One Tap; callback ได้ ID token แล้วส่งให้หลังบ้าน
+  if (!CFG.googleClientId) { $('msg').textContent = 'ยังไม่ได้ตั้งค่า Google Client ID ใน config.js'; return; }
+  const run = () => {
+    google.accounts.id.initialize({client_id: CFG.googleClientId, callback: r => go('google', {[CFG.fields.googleIdToken]: r.credential})});
+    google.accounts.id.renderButton($('google'), {theme: 'outline', size: 'large', text: 'continue_with', width: 320});
+  };
+  if (window.google && google.accounts) return run();
+  const sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = run;
+  sc.onerror = () => { $('msg').textContent = MSG[0]; }; document.head.appendChild(sc);
+}
+async function authenticate(kind, payload) { // kind: 'login' | 'register' | 'google' → {ok, error?}
+  const r = await post(ROUTE[kind], payload);
+  if (!r.ok) return r;
+  if (saveTokens(r.data)) return {ok: true};
+  if (kind === 'register') return authenticate('login', payload); // สมัครสำเร็จแต่หลังบ้านไม่ส่ง token กลับ → เข้าสู่ระบบต่อให้
+  return {ok: false, error: 'ตอบกลับจากเซิร์ฟเวอร์ไม่ถูกต้อง'};
+}
+
+async function go(kind, payload, btn){
+  if (btn) btn.disabled = true; $('msg').textContent = '';
+  try {
+    const r = await authenticate(kind, payload);
+    if (!r.ok) throw new Error(r.error);
+    location.href = 'index.html';
+  } catch (e) {
+    $('msg').textContent = e.message || 'ดำเนินการไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+    if (btn) btn.disabled = false;
+  }
+}
+
+initGoogle();
+
+</script>
+</body>
+</html>

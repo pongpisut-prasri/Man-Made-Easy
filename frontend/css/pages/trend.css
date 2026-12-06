@@ -1,0 +1,8 @@
+.tgrid{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;margin-bottom:8px}
+.tgrid>.tcard{flex:0 0 min(250px,80%);scroll-snap-align:start}
+.tgrid.all{flex-wrap:wrap;overflow:visible}
+.tgrid.all>.tcard{flex:1 1 230px}
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.tcard b{color:var(--accent);font-size:13px}
+.tcard a{font-weight:600;overflow-wrap:anywhere}
+.tcard small{color:var(--muted);font-size:12.5px}

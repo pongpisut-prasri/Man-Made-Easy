@@ -1,0 +1,74 @@
+/* ธีมสี/ฟอนต์หัวข้อ/ตัวเลือกธีม */
+:root{
+  --bg:#f3f1fb; --card:#fff; --ink:#232246; --muted:#6b6a8a; --line:#e3e1f0;
+  --side:#232a6e; --side-ink:#d6d8f5; --accent:#4f56c4;
+  --c1:#3b3f94; --c2:#6c74c9; --c3:#b9a7e6; --c4:#f3a38b; --c5:#9fd8ea; --c6:#a8e6d8;
+  --tint:#ebe9fb; --tint-ink:#3a3f94; --ring:#b3b8f0; --done-bg:#f5f4fd; --cur-bg:#dcdbf7; --glow:79,86,196;
+  --side-bg:radial-gradient(circle at 18% 12%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 72% 22%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 42% 40%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 86% 58%,rgba(255,255,255,0.8) 0 1px,transparent 1.6px),radial-gradient(circle at 25% 72%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 60% 85%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 10% 48%,rgba(255,255,255,0.5) 0 1px,transparent 1.6px),linear-gradient(180deg,#232a6e 0%,#3d3f93 55%,#7a6bb5 100%); --nav-bar:#f3a38b; --brand-ink:#e5dcff;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(185,167,230,.35),transparent 45%),radial-gradient(circle at 0% 100%,rgba(159,216,234,.3),transparent 40%);
+  color-scheme:light;
+}
+[data-theme=solo]{--bg:#07070f;--card:#12132a;--ink:#e8eaff;--muted:#8f93c0;--line:#272a52;--accent:#7a56f5;--tint:#1e1a47;--tint-ink:#c9b9ff;--ring:#5b43c8;--done-bg:#15143a;--cur-bg:#241c63;--glow:122,86,245;
+  --side-bg:radial-gradient(circle at 50% 105%,rgba(122,86,245,.45),transparent 55%),linear-gradient(180deg,#0e0e24,#04040c);--side-ink:#aab0dc;--nav-bar:#a78bfa;--brand-ink:#c4b5fd;
+  --c1:#7a56f5;--c2:#3b82f6;--c3:#c084fc;--c4:#22d3ee;--c5:#f472b6;--c6:#64748b;--body-img:none;color-scheme:dark}
+/* SAO: ช่วงเริ่มเรื่อง — ออกจากระบบไม่ได้ (System Announcement สีแดง + ลายเฮกซะกอน) */
+[data-theme=sao]{--bg:#120709;--card:#1d0d10;--ink:#f6eaeb;--muted:#bb9ea1;--line:#4a1d22;--accent:#e11d2e;--tint:#3a1015;--tint-ink:#ffb3ba;--ring:#a31824;--done-bg:#2a0f13;--cur-bg:#4a1219;--glow:225,29,46;
+  --side-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23e11d2e' stroke-opacity='.14' stroke-width='2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23e11d2e' stroke-opacity='.14' stroke-width='2'/%3E%3C/svg%3E"),linear-gradient(180deg,#1c0609,#070203);--side-ink:#d9b8bc;--nav-bar:#ff5a66;--brand-ink:#ffb3ba;
+  --c1:#e11d2e;--c2:#fb923c;--c3:#fcd34d;--c4:#9ca3af;--c5:#fca5a5;--c6:#7f1d1d;color-scheme:dark}
+/* Blue Valentine: น้ำเงินรอยัลเข้ม + ฟ้าน้ำแข็ง/เงิน ตามปกอัลบั้ม */
+[data-theme=blue]{--bg:#eef3fc;--card:#fff;--ink:#0f1b3d;--muted:#5a6788;--line:#dde5f3;--accent:#1f46c9;--tint:#e3ebfd;--tint-ink:#17359b;--ring:#9db6f2;--done-bg:#f3f6fd;--cur-bg:#d5e1fb;--glow:31,70,201;
+  --side-bg:radial-gradient(circle at 15% 10%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 70% 18%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 40% 38%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 88% 55%,rgba(255,255,255,0.8) 0 1px,transparent 1.6px),radial-gradient(circle at 22% 70%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 62% 84%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 8% 46%,rgba(255,255,255,0.5) 0 1px,transparent 1.6px),linear-gradient(180deg,#081660 0%,#1a3bc4 60%,#3a60dc 100%);--side-ink:#d9e4ff;--nav-bar:#cfe3ff;--brand-ink:#e6f0ff;
+  --c1:#14308f;--c2:#2f5bdc;--c3:#7ba3ff;--c4:#b9c6d9;--c5:#5cc8f0;--c6:#8a93b8;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(158,192,255,.4),transparent 45%),radial-gradient(circle at 0% 100%,rgba(207,227,255,.5),transparent 40%);color-scheme:light}
+/* Kuromi: ดำ-ม่วงเข้ม + ชมพูสด ลายหัวใจ */
+[data-theme=kuromi]{--bg:#14081f;--card:#1f0f2e;--ink:#f7ecff;--muted:#b79ccb;--line:#3d2357;--accent:#c8239f;--tint:#3a1442;--tint-ink:#ffb6e6;--ring:#9b2c86;--done-bg:#261238;--cur-bg:#43174f;--glow:200,35,159;
+  --side-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 32C10 24 10 14 16 14c3 0 5 2 6 4 1-2 3-4 6-4 6 0 6 10-6 18z' fill='%23ff4fa3' fill-opacity='.13'/%3E%3C/svg%3E"),linear-gradient(180deg,#1d0c2e,#08030f);--side-ink:#d9bfe8;--nav-bar:#ff5cb8;--brand-ink:#ffd1ee;
+  --c1:#c8239f;--c2:#8b5cf6;--c3:#ff7ac6;--c4:#e9d5ff;--c5:#4c1d95;--c6:#9ca3af;
+  --body-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 32C10 24 10 14 16 14c3 0 5 2 6 4 1-2 3-4 6-4 6 0 6 10-6 18z' fill='%23ff4fa3' fill-opacity='.06'/%3E%3C/svg%3E");color-scheme:dark}
+.logo-star,.logo-kuromi{display:none}
+[data-theme=blue] .logo-flower,[data-theme=kuromi] .logo-flower,[data-theme=blue] .waves,[data-theme=kuromi] .waves{display:none}
+[data-theme=blue] .logo-star,[data-theme=kuromi] .logo-kuromi{display:block}
+.sw-blue{background:linear-gradient(135deg,#cfe3ff,#14308f)}
+.sw-kuromi{background:linear-gradient(135deg,#ff5cb8,#1d0c2e)}
+/* Dark: เทาถ่านเข้ม + น้ำเงินสว่าง ใช้สบายตาตอนกลางคืน */
+[data-theme=dark]{--bg:#0f1115;--card:#181b21;--ink:#e7e9ee;--muted:#9aa1ad;--line:#2a2f38;--accent:#3b76e8;--tint:#1b2740;--tint-ink:#a9c6ff;--ring:#4467b8;--done-bg:#14181f;--cur-bg:#1d2b47;--glow:59,118,232;
+  --side-bg:linear-gradient(180deg,#171a20,#0b0d11);--side-ink:#b4bac6;--nav-bar:#6ea0ff;--brand-ink:#cfe0ff;
+  --c1:#3b76e8;--c2:#22b8a6;--c3:#f2a33a;--c4:#a78bfa;--c5:#f06b8a;--c6:#8a93a3;--body-img:none;color-scheme:dark}
+[data-theme=dark] .waves{display:none}
+.sw-dark{background:linear-gradient(135deg,#6ea0ff,#0b0d11)}
+/* ฟอนต์หัวข้อตามธีม (เนื้อหาและตารางยังใช้ Anuphan) */
+:root{--hf:"Anuphan"}
+[data-theme=heavy]{--hf:"Mitr","Anuphan"}
+[data-theme=solo],[data-theme=sao]{--hf:"Prompt","Anuphan"}
+[data-theme=kuromi]{--hf:"Kanit","Anuphan"}
+[data-theme=dark]{--hf:"IBM Plex Sans Thai","Anuphan"}
+h1,h2,.brand,.hero h1,.hero b{font-family:var(--hf),"Sarabun","Noto Sans Thai",sans-serif}
+/* Matcha: เขียวมัทฉะ + ครีมนม */
+[data-theme=matcha]{--bg:#f1f5ea;--card:#fff;--ink:#22301f;--muted:#667260;--line:#dfe6d3;--accent:#4a7c2f;--tint:#e6f0d5;--tint-ink:#2f5219;--ring:#a8c97f;--done-bg:#f4f8ec;--cur-bg:#dcebc2;--glow:74,124,47;
+  --side-bg:radial-gradient(circle at 20% 14%,rgba(255,255,255,0.5) 0 1px,transparent 1.6px),radial-gradient(circle at 74% 26%,rgba(255,255,255,0.4) 0 1px,transparent 1.6px),radial-gradient(circle at 40% 44%,rgba(255,255,255,0.35) 0 1px,transparent 1.6px),radial-gradient(circle at 84% 62%,rgba(255,255,255,0.45) 0 1px,transparent 1.6px),radial-gradient(circle at 24% 76%,rgba(255,255,255,0.4) 0 1px,transparent 1.6px),linear-gradient(180deg,#2d4620 0%,#4a6b30 60%,#7a9a55 100%);--side-ink:#e3edd3;--nav-bar:#d9f0a8;--brand-ink:#eaf6cf;
+  --c1:#3f6b2a;--c2:#7aa84e;--c3:#c3d97a;--c4:#e9d8a6;--c5:#8b6b4a;--c6:#9fb3a0;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(195,217,122,.3),transparent 45%),radial-gradient(circle at 0% 100%,rgba(233,216,166,.35),transparent 40%);color-scheme:light}
+.logo-leaf{display:none}
+[data-theme=matcha] .logo-flower,[data-theme=matcha] .waves{display:none}
+[data-theme=matcha] .logo-leaf{display:block}
+.sw-matcha{background:linear-gradient(135deg,#c3d97a,#2d4620)}
+.themes .tb{justify-content:flex-start}
+.themes .tb .cv{margin-left:auto;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+body.min .themes .tb .cv{display:none}
+.themes .menu{position:fixed;z-index:50;list-style:none;padding:6px;margin:0;min-width:210px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:2px}
+.themes .menu[hidden]{display:none}
+.themes .menu button{width:100%;background:none;color:var(--ink);border:1px solid transparent;border-radius:8px;padding:8px 10px;justify-content:flex-start;text-align:left}
+.themes .menu button:hover{background:var(--tint)}
+.themes .menu button[aria-selected=true]{background:var(--tint);color:var(--tint-ink);font-weight:600}
+.themes .menu button span{display:inline!important}
+body.min .themes .menu button{justify-content:flex-start;padding:8px 10px}
+/* Kobe Bryant: ม่วง-ทอง Lakers + เลข 24 */
+[data-theme=kobe]{--bg:#f5f0fa;--card:#fff;--ink:#1f1233;--muted:#6a5f7a;--line:#e5dcf0;--accent:#552583;--tint:#efe6f8;--tint-ink:#3d1a63;--ring:#c4a3e8;--done-bg:#f7f2fb;--cur-bg:#e7d9f5;--glow:85,37,131;
+  --side-bg:linear-gradient(180deg,#1b0a30 0%,#3b1a63 55%,#552583 100%);--side-ink:#e6dcf3;--nav-bar:#fdb927;--brand-ink:#fdb927;
+  --c1:#552583;--c2:#fdb927;--c3:#9b6bd1;--c4:#2b2b2b;--c5:#f3d98b;--c6:#7a7a8c;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(253,185,39,.22),transparent 45%),radial-gradient(circle at 0% 100%,rgba(155,107,209,.2),transparent 40%);color-scheme:light}
+[data-theme=kobe]{--hf:"Prompt","Anuphan"}
+.logo-kobe{display:none}
+[data-theme=kobe] .logo-flower,[data-theme=kobe] .waves{display:none}
+[data-theme=kobe] .logo-kobe{display:block}
+.sw-kobe{background:linear-gradient(135deg,#fdb927,#552583)}
