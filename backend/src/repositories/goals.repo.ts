@@ -80,8 +80,11 @@ export async function recomputeParent(db: Db, parentId: string): Promise<void> {
     [parentId],
   );
 }
-export async function mainStepIds(db: Db, goalId: string): Promise<string[]> {
-  return (await db.query<{ id: string }>('SELECT id FROM goal_steps WHERE goal_id = $1 AND parent_step_id IS NULL', [goalId])).rows.map((r) => r.id);
+/** Ids of the main steps (parentId null) or of one main step's sub-steps. */
+export async function siblingStepIds(db: Db, goalId: string, parentId: string | null): Promise<string[]> {
+  return (await db.query<{ id: string }>(
+    'SELECT id FROM goal_steps WHERE goal_id = $1 AND parent_step_id IS NOT DISTINCT FROM $2::uuid', [goalId, parentId],
+  )).rows.map((r) => r.id);
 }
 export async function setPositions(db: Db, goalId: string, ids: string[]): Promise<void> {
   await db.query(

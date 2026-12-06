@@ -104,6 +104,51 @@ export async function getDays(apiKey: string, from: string, to: string, f?: Fetc
   return [...days.values()].sort((a, b) => a.date.localeCompare(b.date));
 }
 
+type UsableSet = LyftaSet & { weight: number; reps: number };
+
+/** `sets` must be non-empty. */
+function toPoint(date: string, sets: UsableSet[]): ProgressPoint {
+  const top = sets.reduce((a, s) => (s.weight > a.weight || (s.weight === a.weight && s.reps > a.reps) ? s : a));
+  return {
+    date, topWeight: top.weight, bestSetReps: top.reps,
+    estimated1RM: round1(Math.max(...sets.map((s) => s.weight * (1 + s.reps / 30)))), // Epley, display only
+    volume: sets.reduce((v, s) => v + s.weight * s.reps, 0), sets: sets.length,
+  };
+}
+
+export interface ExerciseDay { date: string; key: string; exerciseId: number | null; name: string; sets: LyftaSet[] }
+
+/** One entry per (date, exercise); the same exercise done twice in a day is merged. */
+export function toExerciseDays(workouts: LyftaWorkout[]): ExerciseDay[] {
+  const out = new Map<string, ExerciseDay>();
+  for (const w of workouts) {
+    for (const e of w.exercises) {
+      if (e.exerciseId === null && !e.name.trim()) continue; // nothing to identify it by
+      const key = e.exerciseId !== null ? `id:${e.exerciseId}` : `name:${e.name.trim().toLowerCase()}`;
+      const d = out.get(`${w.date} ${key}`) ?? { date: w.date, key, exerciseId: e.exerciseId, name: e.name, sets: [] };
+      d.sets.push(...e.sets);
+      out.set(`${w.date} ${key}`, d);
+    }
+  }
+  return [...out.values()];
+}
+
+/** Saved days (oldest first) grouped per exercise; points are null-free, one per day with a numeric set (completed ones if any). */
+export function toHistory(days: ExerciseDay[]) {
+  const by = new Map<string, { exerciseId: number | null; name: string; days: (Partial<ProgressPoint> & { date: string; setList: LyftaSet[] })[] }>();
+  for (const d of days) {
+    const x = by.get(d.key) ?? { exerciseId: d.exerciseId, name: d.name, days: [] };
+    x.name = d.name; // latest spelling wins
+    // Real Lyfta data can flag every set is_completed=false for logged workouts: then count all numeric sets.
+    const numeric = d.sets.filter((s): s is UsableSet => s.weight !== null && s.reps !== null);
+    const done = numeric.filter((s) => s.completed);
+    const sets = done.length ? done : numeric;
+    x.days.push({ ...(sets.length ? toPoint(d.date, sets) : { date: d.date }), setList: d.sets });
+    by.set(d.key, x);
+  }
+  return [...by.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
 export interface ProgressQuery { exerciseId?: number; name?: string }
 
 export async function getProgress(apiKey: string, from: string, to: string, q: ProgressQuery, f?: Fetch) {
@@ -119,14 +164,8 @@ export async function getProgress(apiKey: string, from: string, to: string, q: P
       byDate.set(w.date, p);
     }
   }
-  const points: ProgressPoint[] = [...byDate].filter(([, p]) => p.sets.length).map(([date, { sets }]) => {
-    const top = sets.reduce((a, s) => (s.weight > a.weight || (s.weight === a.weight && s.reps > a.reps) ? s : a));
-    return {
-      date, topWeight: top.weight, bestSetReps: top.reps,
-      estimated1RM: round1(Math.max(...sets.map((s) => s.weight * (1 + s.reps / 30)))), // Epley, display only
-      volume: sets.reduce((v, s) => v + s.weight * s.reps, 0), sets: sets.length,
-    };
-  }).sort((a, b) => a.date.localeCompare(b.date));
+  const points = [...byDate].filter(([, p]) => p.sets.length).map(([date, p]) => toPoint(date, p.sets))
+    .sort((a, b) => a.date.localeCompare(b.date));
   const best = points.reduce<ProgressPoint | null>((a, p) => (!a || p.estimated1RM > a.estimated1RM ? p : a), null);
   return {
     exercise: found ?? { id: q.exerciseId ?? null, name: q.name ?? null },

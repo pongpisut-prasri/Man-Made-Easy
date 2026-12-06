@@ -33,6 +33,7 @@ export function createApp(deps: AppDeps): express.Express {
   app.use(cors({ origin: config.CORS_ORIGINS }));
   // Must precede the global parser: body-parser skips already-parsed requests, so other routes keep 10kb.
   app.use('/api/v1/agents', express.json({ limit: '128kb' }));
+  app.use('/api/v1/goals/:id/steps/order', express.json({ limit: '1mb' })); // lists every step id; step count is unlimited
   app.use(express.json({ limit: '10kb' }));
 
   const controller = createAuthController(createAuthService({ googleVerifier: deps.googleVerifier }));

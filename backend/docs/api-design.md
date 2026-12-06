@@ -102,3 +102,22 @@ Email verification, forgot/reset password, change password, MFA, roles/RBAC, acc
 ## Agents (SKILL.md generator)
 
 Endpoints `POST /agents` (201), `GET /agents` (summary with `sectionTypes`), `GET /agents/:id` (full + `skillMd`), `PUT /agents/:id` (full replace, 200; 409 on name clash), `DELETE /agents/:id` (204), `GET /agents/:id/skill` (download, fixed filename `SKILL.md`) are specified in `agents-design.md` (v2: name + multi-line description + ordered `sections` of `{type, body}`; no instructions/tools). All require auth; foreign ids -> 404. The agents route has a 128kb body limit (others 10kb). New error code: `AGENT_NAME_TAKEN`(409); `LIMIT_REACHED`(422) reused from finance.
+
+## Goals: steps
+
+Storage: the existing `goal_steps` child table; a sub-step is a row with `parent_step_id` set (one level only), for both goal types (`todo`, `steps`). All require auth; foreign goal ids -> 404. Every endpoint below returns the goal view.
+
+- `POST /goals/:id/steps` `{ title, parentStepId? }` (201). `title` trimmed 1-80. No limit on the number of steps or sub-steps.
+- `PUT /goals/:id/steps/:stepId` `{ title?, done? }` (at least one).
+- `DELETE /goals/:id/steps/:stepId` (200).
+- `PUT /goals/:id/steps/order` `{ stepIds, parentStepId? }`. Without `parentStepId`: reorders main steps, `steps` goals only (`todo` -> 422). With it: reorders that main step's sub-steps, both types; done states unchanged. `stepIds` must list every sibling exactly once (422 on `stepIds`); `parentStepId` must be a main step of this goal (422 on `parentStepId`). This route alone accepts a 1mb body (others 10kb), so one reorder fits about 26,800 ids; a larger body -> 413 `PAYLOAD_TOO_LARGE`.
+
+Completion rules: toggling a main step sets all its sub-steps; adding, toggling or deleting a sub-step recomputes the parent (done = all sub-steps done; a parent left with none keeps its state). Progress counts main steps only. A `todo` goal's period reset unchecks all steps and sub-steps.
+
+`done` (`todo` goals only, derived, not stored): true when the goal has at least one main step and every main step is done; false with zero steps. It reverses automatically when a step or sub-step is unticked or a new one is added, and is false after a period reset. There is no manual goal-level done toggle (`done` on `PUT /goals/:id` -> 422).
+
+## Lyfta history
+
+`POST /api/v1/lyfta/workouts` also saves every exercise per Bangkok day (`lyfta_exercise_days`). Re-fetching a day overwrites it. Nothing is deleted, so a workout removed in Lyfta stays here. Only this endpoint saves; `/days` and `/progress` do not.
+
+`GET /api/v1/lyfta/history?from&to&exerciseId&name` (all optional, Bearer) -> `{data:{exercises:[{exerciseId,name,days:[{date,topWeight,bestSetReps,estimated1RM,volume,sets,setList:[{weight,reps,completed}]}]}]}}`. A day with no completed numeric set has only `date` and `setList`.

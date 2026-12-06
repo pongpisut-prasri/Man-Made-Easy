@@ -53,6 +53,8 @@ section[hidden]{display:none}
 :root{--btn-glow:none}
 [data-theme=kuromi]{--btn-glow:0 2px 12px rgba(200,35,159,.5)}
 [data-theme=kobe]{--btn-glow:0 2px 10px rgba(85,37,131,.4)}
+[data-theme=sage]{--btn-glow:0 2px 8px rgba(95,122,101,.28)}
+[data-theme=gundam]{--btn-glow:0 2px 10px rgba(215,31,38,.4)}
 [data-theme=sao]{--btn-glow:0 2px 8px rgba(225,29,46,.45)}
 [data-theme=solo]{--btn-glow:0 0 14px rgba(122,86,245,.55)}
 /* ===== Button component: ปุ่มทั้งหมดใช้กฎชุดนี้ ชนิด: (ปกติ) .pri .danger .ic .chip · ขนาด: .sm ===== */
@@ -80,7 +82,7 @@ button.danger:hover{background:#b91c1c;border-color:#b91c1c}
 .bar i{display:block;height:100%;background:var(--accent);border-radius:9px;transition:width .2s}
 .srow{display:flex;align-items:center;gap:10px}
 label.lf{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
-label.lf input{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+label.lf input,label.lf select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
 dialog fieldset{border:0;padding:0;display:flex;flex-direction:column;gap:8px}
 dialog .seg{flex-direction:row;flex-wrap:wrap}
 dialog .seg legend{width:100%}
@@ -102,3 +104,13 @@ dialog form{display:flex;flex-direction:column;gap:12px}
 dialog label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
 dialog input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
 .btns{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+/* กราฟ Lyfta + กล่องข้อความตอนชี้ */
+.lchart{display:block;width:100%;max-width:560px;height:auto}
+.lhit{fill:var(--accent);fill-opacity:0}
+.lhit:hover{fill-opacity:.1}
+.ltip{position:fixed;z-index:60;pointer-events:none;white-space:pre-line;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+/* ตัวบอกการโหลดมุมขวาล่าง */
+#loading{position:fixed;right:20px;bottom:20px;z-index:70;display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:99px;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 6px 18px rgba(0,0,0,.2);font-size:13.5px;visibility:hidden;pointer-events:none}
+#loading.on{visibility:visible;transition:visibility 0s .15s}
+#loading::before{content:"";width:15px;height:15px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--accent);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}

@@ -54,7 +54,7 @@ h1,h2,.brand,.hero h1,.hero b{font-family:var(--hf),"Sarabun","Noto Sans Thai",s
 .sw-matcha{background:linear-gradient(135deg,#c3d97a,#2d4620)}
 .themes .tb{justify-content:flex-start}
 .themes .tb .cv{margin-left:auto;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
-body.min .themes .tb .cv{display:none}
+.themes .tb .cv{transform:rotate(180deg)} /* เมนูกางลงล่าง ลูกศรจึงชี้ลง */
 .themes .menu{position:fixed;z-index:50;list-style:none;padding:6px;margin:0;min-width:210px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);display:flex;flex-direction:column;gap:2px}
 .themes .menu[hidden]{display:none}
 .themes .menu button{width:100%;background:none;color:var(--ink);border:1px solid transparent;border-radius:8px;padding:8px 10px;justify-content:flex-start;text-align:left}
@@ -72,3 +72,31 @@ body.min .themes .menu button{justify-content:flex-start;padding:8px 10px}
 [data-theme=kobe] .logo-flower,[data-theme=kobe] .waves{display:none}
 [data-theme=kobe] .logo-kobe{display:block}
 .sw-kobe{background:linear-gradient(135deg,#fdb927,#552583)}
+/* Gundam (RX-78-2): เกราะขาว อกน้ำเงิน ท้องแดง ช่องระบายเหลือง */
+[data-theme=gundam]{--bg:#e9ecf2;--card:#fff;--ink:#151a28;--muted:#565d70;--line:#c9cfdc;--accent:#1b3f9c;--tint:#e5eaf8;--tint-ink:#142f78;--ring:#ffcc00;--done-bg:#f2f3f7;--cur-bg:#fff3bf;--glow:215,31,38;
+  --side-bg:linear-gradient(180deg,#1b3f9c 0 66%,#fff 66% 67.5%,#ffcc00 67.5% 70%,#fff 70% 71.5%,#d71f26 71.5%);--side-ink:#fff;--nav-bar:#ffcc00;--brand-ink:#ffcc00;
+  --c1:#1b3f9c;--c2:#d71f26;--c3:#ffcc00;--c4:#2f3442;--c5:#7f9be0;--c6:#a9afbd;
+  --body-img:linear-gradient(225deg,#fff 0 22%,transparent 22%);--hf:"Prompt","Anuphan";color-scheme:light}
+[data-theme=gundam] button.pri,[data-theme=gundam] .chip[aria-selected=true]{background:#d71f26;border-color:#d71f26;color:#fff}
+[data-theme=gundam] .card,[data-theme=gundam] .skcard{border-top:4px solid #1b3f9c}
+[data-theme=gundam] h1{color:#1b3f9c;border-left:8px solid #d71f26;padding-left:12px}
+.logo-gundam{display:none}
+[data-theme=gundam] .logo-flower,[data-theme=gundam] .waves{display:none}
+[data-theme=gundam] .logo-gundam{display:block}
+.sw-gundam{background:conic-gradient(#fff 0 25%,#d71f26 0 50%,#ffcc00 0 75%,#1b3f9c 0)}
+/* Sage: เขียวหม่นนุ่ม + พีช ไซด์บาร์สีอ่อน (จึงต้องทับสีขาวที่ layout.css ใช้กับไซด์บาร์เข้ม) */
+[data-theme=sage]{--bg:#f5f7f3;--card:#fff;--ink:#2f3b32;--muted:#5f6d62;--line:#dfe6db;--accent:#5f7a65;--tint:#e9efe6;--tint-ink:#3f5445;--ring:#b9ccb9;--done-bg:#f6f8f4;--cur-bg:#e3ece0;--glow:95,122,101;
+  --side-bg:#e3eadf;--side-ink:#3f4d43;--nav-bar:#d9a98c;--brand-ink:#5f7a65;
+  --c1:#5f7a65;--c2:#d9a98c;--c3:#a8bfa0;--c4:#8a7f6c;--c5:#e6cf9f;--c6:#b9c2ba;--body-img:none;--hf:"Anuphan";color-scheme:light}
+[data-theme=sage] .brand{color:#2f3b32}
+[data-theme=sage] .prof{background:rgba(255,255,255,.6)}
+[data-theme=sage] nav a:hover,[data-theme=sage] .tog:hover,[data-theme=sage] .prof:hover{background:rgba(255,255,255,.75)}
+[data-theme=sage] nav a[aria-current=page]{background:#fff;color:#2f3b32}
+@media(max-width:700px){[data-theme=sage] .prof{background:none}}
+[data-theme=sage] body.min .prof{background:none}
+[data-theme=sage] .logo-flower,[data-theme=sage] .waves{display:none}
+[data-theme=sage] .logo-leaf{display:block}
+.sw-sage{background:linear-gradient(135deg,#e3eadf 0 50%,#5f7a65 50%)}
+
+[data-theme=sage] .ic.del{background:#fbeeec;border-color:#ecc9c3;color:#b4473c}
+[data-theme=sage] .ic.del:hover{background:#b4473c;border-color:#b4473c;color:#fff}

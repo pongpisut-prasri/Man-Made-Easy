@@ -11,6 +11,7 @@ const env = {
   REFRESH_TOKEN_TTL_DAYS: '30',
   CORS_ORIGINS: 'http://localhost:3000',
   BCRYPT_COST: '4',
+  DATA_ENCRYPTION_KEY: Buffer.alloc(32, 7).toString('base64'),
 };
 
 // Integration tests: take DATABASE_URL (app_user) from .env; nothing else is read or exposed.

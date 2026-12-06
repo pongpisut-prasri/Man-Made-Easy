@@ -22,14 +22,14 @@ const icBtn = (attrs, label, kind) => `<button class="ic ${kind}" ${attrs} aria-
 const colors = ['--c1','--c2','--c3','--c4','--c5','--c6'].map(c=>`var(${c})`);
 const jget = async u => (await fetch(u, {signal: AbortSignal.timeout(8000)})).json();
 // ---- circle chart ----
-// items = [[ชื่อ, จำนวนเงิน], ...] เรียงมากไปน้อยแล้ว
+// items = [[ชื่อ, จำนวนเงิน, เปอร์เซ็นต์ (ไม่บังคับ)], ...] เรียงมากไปน้อยแล้ว
 function drawDonut(svgId, legendId, items){
   const T = items.reduce((s,x)=>s+x[1],0), R = 56, C = 2*Math.PI*R; let off = 0;
   $(svgId).innerHTML = T ? items.map(([,v],i)=>{
     const len = v/T*C, s = `<circle cx="80" cy="80" r="${R}" fill="none" stroke="${colors[i]}" stroke-width="26" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}"/>`;
     off += len; return s;
   }).join('') : '<circle cx="80" cy="80" r="56" fill="none" stroke="var(--line)" stroke-width="26"/>';
-  $(legendId).innerHTML = T ? items.map(([n,v],i)=>`<li><i style="background:${colors[i]}"></i>${esc(n)}<span><b>${B(v)}</b><small>${(v/T*100).toFixed(1)}%</small></span></li>`).join('')
+  $(legendId).innerHTML = T ? items.map(([n,v,p],i)=>`<li><i style="background:${colors[i]}"></i>${esc(n)}<span><b>${B(v)}</b><small>${(p ?? v/T*100).toFixed(1)}%</small></span></li>`).join('')
     : '<li class="note">เดือนนี้ไม่มีรายการ</li>';
   return T;
 }

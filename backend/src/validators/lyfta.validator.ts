@@ -21,3 +21,10 @@ export const progressBody = z.object({
   name: z.string().trim().min(1).max(100).optional(),
 }).refine(ordered, orderedMsg).refine(inRange, rangeMsg)
   .refine((b) => b.exerciseId !== undefined || b.name !== undefined, { path: ['exerciseId'], message: 'exerciseId or name is required' });
+
+// GET /history reads our own DB, so no range cap (no Lyfta quota involved).
+export const historyQuery = z.object({
+  from: day.optional(), to: day.optional(),
+  exerciseId: z.coerce.number().int().positive().optional(),
+  name: z.string().trim().min(1).max(100).optional(),
+});

@@ -182,3 +182,7 @@ GRANT UPDATE ON agents TO app_user;
 -- down: REVOKE UPDATE ON agents FROM app_user;
 ```
 Required by `PUT /agents/:id`. Rendered SKILL.md is never stored.
+
+## Encryption of finance data
+
+`fixed_costs` and `extra_expenses` store name and amount as AES-256-GCM ciphertext (`name_enc`, `amount_enc`, key `DATA_ENCRYPTION_KEY`, bound to owner and column). Sums and chart grouping run in the app. Legacy plaintext rows are still readable; `npx tsx src/db/encryptFinance.ts` encrypts them. Category names, dates and days stay plaintext. Losing the key loses the data.

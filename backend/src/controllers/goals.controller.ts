@@ -16,7 +16,7 @@ export function createGoalsController() {
     addStep: (async (req, res) => { res.status(201).json({ data: await svc.addStep(uid(req), id(req), req.body) }); }) as RequestHandler,
     updateStep: (async (req, res) => { res.json({ data: await svc.updateStep(uid(req), id(req), sid(req), req.body) }); }) as RequestHandler,
     removeStep: (async (req, res) => { res.json({ data: await svc.deleteStep(uid(req), id(req), sid(req)) }); }) as RequestHandler,
-    reorder: (async (req, res) => { res.json({ data: await svc.reorderSteps(uid(req), id(req), req.body.stepIds) }); }) as RequestHandler,
+    reorder: (async (req, res) => { res.json({ data: await svc.reorderSteps(uid(req), id(req), req.body.stepIds, req.body.parentStepId) }); }) as RequestHandler,
   };
 }
 export type GoalsController = ReturnType<typeof createGoalsController>;

@@ -24,7 +24,7 @@ function view(g: repo.GoalRow, rows: repo.StepRow[]) {
   return {
     id: g.id, name: g.name, type: g.type, freq: g.freq, period: g.period, position: g.position,
     createdAt: g.created_at, updatedAt: g.updated_at, progress: prog,
-    ...(g.type === 'steps' ? { currentStepId } : {}), steps,
+    ...(g.type === 'steps' ? { currentStepId } : { done: prog.total > 0 && prog.done === prog.total }), steps,
   };
 }
 
@@ -82,12 +82,14 @@ export async function deleteGoal(userId: string, id: string) {
   if (!(await repo.deleteGoal(pool, userId, id))) throw notFound();
 }
 
+async function assertMainStep(db: PoolClient, goalId: string, parentStepId: string) {
+  const parent = await repo.getStep(db, goalId, parentStepId);
+  if (!parent) throw invalid('parentStepId', 'parent step not found');
+  if (parent.parent_step_id) throw invalid('parentStepId', 'sub-steps nest one level only');
+}
+
 export const addStep = (userId: string, id: string, input: StepCreate) => mutate(userId, id, async (db) => {
-  if (input.parentStepId) {
-    const parent = await repo.getStep(db, id, input.parentStepId);
-    if (!parent) throw invalid('parentStepId', 'parent step not found');
-    if (parent.parent_step_id) throw invalid('parentStepId', 'sub-steps nest one level only');
-  }
+  if (input.parentStepId) await assertMainStep(db, id, input.parentStepId);
   await repo.insertStep(db, id, input.parentStepId ?? null, input.title);
   if (input.parentStepId) await repo.recomputeParent(db, input.parentStepId);
 });
@@ -108,12 +110,13 @@ export const deleteStep = (userId: string, id: string, stepId: string) => mutate
   if (s.parent_step_id) await repo.recomputeParent(db, s.parent_step_id);
 });
 
-/** Body must list every main step exactly once. Only for steps goals. */
-export const reorderSteps = (userId: string, id: string, stepIds: string[]) => mutate(userId, id, async (db, g) => {
-  if (g.type !== 'steps') throw invalid('stepIds', 'reorder is only for steps goals');
-  const have = await repo.mainStepIds(db, id);
-  if (new Set(stepIds).size !== stepIds.length || stepIds.length !== have.length || !stepIds.every((s) => have.includes(s))) {
-    throw invalid('stepIds', 'must list every main step exactly once');
+/** Body must list every sibling exactly once. Main-step order is only for steps goals; sub-step order is for both types. */
+export const reorderSteps = (userId: string, id: string, stepIds: string[], parentStepId?: string) => mutate(userId, id, async (db, g) => {
+  if (parentStepId) await assertMainStep(db, id, parentStepId);
+  else if (g.type !== 'steps') throw invalid('stepIds', 'reorder is only for steps goals');
+  const have = new Set(await repo.siblingStepIds(db, id, parentStepId ?? null));
+  if (new Set(stepIds).size !== stepIds.length || stepIds.length !== have.size || !stepIds.every((s) => have.has(s))) {
+    throw invalid('stepIds', `must list every ${parentStepId ? 'sub-step' : 'main step'} exactly once`);
   }
   await repo.setPositions(db, id, stepIds);
 });

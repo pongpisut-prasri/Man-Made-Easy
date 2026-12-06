@@ -12,6 +12,7 @@ const schema = z.object({
   JWT_ACCESS_SECRET: z.string().min(32, 'must be at least 32 chars'),
   JWT_ACCESS_TTL: z.string().regex(/^\d+[smhd]$/, 'e.g. 15m').default('15m'),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().min(1).default(30),
+  DATA_ENCRYPTION_KEY: z.string().refine((s) => Buffer.from(s, 'base64').length === 32, 'must be 32 bytes, base64'),
   GOOGLE_CLIENT_ID: z.string().default(''),
   LYFTA_KEY_ENCRYPTION_SECRET: z.string().min(32, 'must be at least 32 chars').or(z.literal('')).default(''), // empty = key storage disabled
   CORS_ORIGINS: z.string().default('').transform((s) => s.split(',').map((o) => o.trim()).filter(Boolean)),

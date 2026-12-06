@@ -15,11 +15,12 @@ const memKeys = () => {
     remove: async (u: string) => { m.delete(u); },
   };
 };
+const noHistory = { save: async () => {}, find: async () => [] };
 const mk = (f = lyfta(), limitPerMin?: number) => {
   const app = express();
   app.set('trust proxy', false);
   app.use(express.json({ limit: '10kb' }));
-  app.use('/api/v1/lyfta', createLyftaRouter({ fetch: f as any, limitPerMin, keys: memKeys() }));
+  app.use('/api/v1/lyfta', createLyftaRouter({ fetch: f as any, limitPerMin, keys: memKeys(), history: noHistory }));
   app.use(notFound, errorHandler);
   return { app, f };
 };
@@ -113,6 +114,7 @@ describe('lyfta routes', () => {
     expect(r.status).toBe(429);
     expect(r.body.error.code).toBe('RATE_LIMITED');
     expect((await post(app, 'days', ok, tok('u2'))).status).toBe(200);
+    expect((await request(app).get('/api/v1/lyfta/history').set('Authorization', tok('u1'))).status).toBe(200); // not limited
   });
 });
 

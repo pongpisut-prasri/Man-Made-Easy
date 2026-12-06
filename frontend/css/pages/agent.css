@@ -1,4 +1,4 @@
-#skdlg{width:min(980px,96vw);max-height:92vh;overflow:auto}
+#skdlg,#tmdlg{width:min(980px,96vw);max-height:92vh;overflow:auto}
 .agwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start}
 .agform{display:flex;flex-direction:column;gap:12px}
 .agform label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--muted)}
@@ -32,3 +32,8 @@
 .sksearch input::placeholder{color:var(--muted)}
 .sksearch input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--ring)}
 .sksearch:focus-within svg{stroke:var(--accent)}
+
+/* เลือกสมาชิกทีม */
+.tmpick{display:flex;flex-direction:column;gap:6px;max-height:200px;overflow:auto}
+.agform .tmpick label{flex-direction:row;align-items:center;gap:8px;color:var(--ink);cursor:pointer;overflow-wrap:anywhere}
+.agform .tmpick input{padding:0;accent-color:var(--accent)}

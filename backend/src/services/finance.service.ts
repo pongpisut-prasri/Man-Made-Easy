@@ -3,6 +3,7 @@ import * as categories from '../repositories/categories.repo.js';
 import * as charts from '../repositories/charts.repo.js';
 import * as extras from '../repositories/extraExpenses.repo.js';
 import { claimSeed } from '../repositories/financeProfile.repo.js';
+import { seal, type MoneyTable } from '../repositories/financeCrypto.js';
 import * as fixed from '../repositories/fixedCosts.repo.js';
 import { buildSet } from '../repositories/sql.js';
 import { withTx } from '../repositories/tx.js';
@@ -19,7 +20,7 @@ const MAX_FIXED = 200;
 const MAX_EXTRAS_PER_MONTH = 1000;
 const UNCATEGORIZED = 'ไม่ระบุหมวด';
 const OTHER = 'อื่นๆ';
-const DEFAULTS = ['ที่อยู่อาศัย', 'อาหารและเครื่องดื่ม', 'ช้อปปิ้ง', 'เดินทาง', 'บันเทิง', 'สุขภาพ'];
+const DEFAULTS = ['ที่อยู่อาศัย', 'อาหารและเครื่องดื่ม', 'ช้อปปิ้ง', 'เดินทาง', 'บันเทิง', 'สุขภาพ', 'Subscription'];
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Not found');
 const limitReached = (what: string) => new AppError(422, 'LIMIT_REACHED', `Limit reached for ${what}`);
@@ -59,6 +60,12 @@ async function checkCategory(userId: string, categoryId: string | null | undefin
     throw fieldError('categoryId', 'category not found');
   }
 }
+
+/** Columns for a partial update: ciphertext for the fields sent, and their legacy plaintext cleared. */
+const sealed = (userId: string, table: MoneyTable, b: { name?: string; amount?: string }) => ({
+  ...(b.name !== undefined && { name: null, name_enc: seal(userId, table, 'name', b.name) }),
+  ...(b.amount !== undefined && { amount: null, amount_enc: seal(userId, table, 'amount', b.amount) }),
+});
 
 // ---------- categories ----------
 const toCategory = (r: categories.CategoryRow) => ({
@@ -126,8 +133,8 @@ export async function createFixedCost(userId: string, b: FixedCreate) {
 export async function updateFixedCost(userId: string, id: string, b: FixedPatch) {
   await checkCategory(userId, b.categoryId);
   const set = buildSet(
-    { name: b.name, day_of_month: b.dayOfMonth, amount: b.amount, category_id: b.categoryId, is_active: b.isActive },
-    3, { amount: 'numeric' },
+    { ...sealed(userId, 'fixed_costs', b), day_of_month: b.dayOfMonth, category_id: b.categoryId, is_active: b.isActive },
+    3,
   );
   if (!(await pgGuard(() => fixed.update(pool, userId, id, set)))) throw notFound();
   return toFixed((await fixed.findById(pool, userId, id))!, currentMonth());
@@ -185,8 +192,8 @@ export async function updateExtra(userId: string, id: string, b: ExtraPatch) {
   if (monthOf(date) !== monthOf(cur.spent_on)) await checkMonthCap(userId, date, id);
   await checkCategory(userId, b.categoryId);
   const set = buildSet(
-    { name: b.name, spent_on: b.date, amount: b.amount, category_id: b.categoryId },
-    3, { amount: 'numeric', spent_on: 'date' },
+    { ...sealed(userId, 'extra_expenses', b), spent_on: b.date, category_id: b.categoryId },
+    3, { spent_on: 'date' },
   );
   if (!(await pgGuard(() => extras.update(pool, userId, id, set)))) throw notFound();
   return toExtra((await extras.findById(pool, userId, id))!);

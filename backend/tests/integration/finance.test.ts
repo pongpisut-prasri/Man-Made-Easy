@@ -65,7 +65,7 @@ describe('categories', () => {
     const rs = await Promise.all(Array.from({ length: 10 }, () => call('get', u, '/categories')));
     expect(rs.every((r) => r.status === 200)).toBe(true);
     const items = await cats(u);
-    expect(items.map((c) => c.name)).toEqual(['ที่อยู่อาศัย', 'อาหารและเครื่องดื่ม', 'ช้อปปิ้ง', 'เดินทาง', 'บันเทิง', 'สุขภาพ']);
+    expect(items.map((c) => c.name)).toEqual(['ที่อยู่อาศัย', 'อาหารและเครื่องดื่ม', 'ช้อปปิ้ง', 'เดินทาง', 'บันเทิง', 'สุขภาพ', 'Subscription']);
     const dup = await call('post', u, '/categories', { name: ' TestCat ' });
     expect(dup.status).toBe(201);
     expect((await call('post', u, '/categories', { name: 'testcat' })).status).toBe(409);

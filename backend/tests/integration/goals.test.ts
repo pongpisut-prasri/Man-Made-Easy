@@ -144,6 +144,85 @@ describe('steps: parent/child sync, progress, reorder', () => {
   });
 });
 
+describe('sub-step reorder and caps', () => {
+  const order = (auth: string, gid: string, stepIds: string[], parentStepId: string) =>
+    call('put', auth, `/${gid}/steps/order`, { stepIds, parentStepId });
+  const todo = async () => (await call('post', A, '', { name: 't', type: 'todo' })).body.data.id as string;
+  const ids = (s: { subSteps: { id: string }[] }) => s.subSteps.map((x) => x.id);
+
+  it('reorders sub-steps of a todo goal without touching done state', async () => {
+    const g = await todo();
+    const p = (await add(g, 'p')).steps[0].id as string;
+    const q = (await add(g, 'q')).steps[1].id as string;
+    await add(g, 'a', p); await add(g, 'b', p);
+    const [a, b] = ids((await add(g, 'z', q)).steps[0]);
+    await call('put', A, `/${g}/steps/${b}`, { done: true });
+
+    const r = await order(A, g, [b, a], p);
+    expect(r.status).toBe(200);
+    const after = (await get(g)).steps;
+    expect(after[0]).toMatchObject({ done: false, subSteps: [{ id: b, done: true }, { id: a, done: false }] });
+    expect(after.map((s: { id: string }) => s.id)).toEqual([p, q]);
+
+    const [z] = ids(after[1]);
+    for (const bad of [[], [a], [a, a], [a, b, ZERO], [a, z]]) {
+      const x = await order(A, g, bad, p);
+      expect(x.status).toBe(422);
+      expect(x.body.error.details[0].field).toBe('stepIds');
+    }
+    const other = (await add(await todo(), 'o')).steps[0].id as string;
+    for (const parent of [other, a, ZERO]) {
+      const x = await order(A, g, [b, a], parent);
+      expect(x.status).toBe(422);
+      expect(x.body.error.details[0].field).toBe('parentStepId');
+    }
+    expect((await order(A, g, [b, a], 'nope')).status).toBe(422);
+    expect((await order(Bu, g, [a, b], p)).status).toBe(404);
+    expect(ids((await get(g)).steps[0])).toEqual([b, a]);
+  });
+
+  it('reorders more than 500 sub-steps; other routes keep the 10kb body limit', async () => {
+    const g = await todo();
+    const p = (await add(g, 'p')).steps[0].id as string;
+    await pool.query(
+      `INSERT INTO goal_steps (id, goal_id, parent_step_id, title, position)
+       SELECT gen_random_uuid(), $1, $2, 's', i FROM generate_series(1, 501) i`, [g, p]);
+    const reversed = ids((await get(g)).steps[0]).reverse();
+    expect((await order(A, g, reversed, p)).status).toBe(200);
+    expect(ids((await get(g)).steps[0])).toEqual(reversed);
+    expect((await call('post', A, `/${g}/steps`, { title: 'x'.repeat(11_000) })).status).toBe(413);
+  });
+});
+
+describe('todo goal derived done', () => {
+  it('follows the steps both ways and resets with the period', async () => {
+    const created = (await call('post', A, '', { name: 't', type: 'todo' })).body.data;
+    expect(created.done).toBe(false);
+    const g = created.id as string;
+    const p = (await add(g, 'p')).steps[0].id as string;
+    await add(g, 'a', p);
+    const [a, b] = (await add(g, 'b', p)).steps[0].subSteps.map((x: { id: string }) => x.id);
+    const tick = async (sid: string, done: boolean) => (await call('put', A, `/${g}/steps/${sid}`, { done })).body.data;
+
+    expect((await tick(a, true)).done).toBe(false);
+    expect((await tick(b, true)).done).toBe(true);
+    expect((await tick(a, false)).done).toBe(false);
+    expect((await tick(p, true))).toMatchObject({ done: true, steps: [{ subProgress: { done: 2, total: 2 } }] });
+
+    let r = await add(g, 'c', p);
+    expect(r.done).toBe(false);
+    expect((await call('delete', A, `/${g}/steps/${r.steps[0].subSteps[2].id}`)).body.data.done).toBe(true);
+    r = await add(g, 'q');
+    expect(r.done).toBe(false);
+    expect((await call('delete', A, `/${g}/steps/${r.steps[1].id}`)).body.data.done).toBe(true);
+
+    expect((await call('put', A, `/${g}`, { name: 't', done: true })).status).toBe(422);
+    await pool.query("UPDATE goals SET period = '1999-01-01' WHERE id = $1", [g]);
+    expect((await get(g)).done).toBe(false);
+    expect(await get(await steps())).not.toHaveProperty('done');
+  });
+});
+
 describe('recurring reset', () => {
   it('stale period unchecks everything and updates period on read; freq change keeps marks', async () => {
     const g = (await call('post', A, '', { name: 't', type: 'todo', freq: 'weekly' })).body.data.id as string;

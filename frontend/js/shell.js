@@ -1,10 +1,10 @@
 // เปลือกแอป: สร้างเมนู/หน้าจากทะเบียน Pages, สลับหน้า แล้วเรียก render() ของหน้านั้น + ไซด์บาร์ ธีม โปรไฟล์
 // รายการเมนูซ้าย: สลับลำดับ = ย้ายบรรทัด, ซ่อน/แสดง = on:false/true (เพิ่มเมนูใหม่ = เพิ่มไฟล์ใน js/pages + แท็ก script + เพิ่มบรรทัดที่นี่)
 const MENU = [
-    {id:'agent',   on:true},
-      {id:'lyfta',   on:true},
-        {id:'plan',    on:true}
-  // {id:'finance', on:true},
+  { id: 'agent', on: true },
+  { id: 'lyfta', on: true },
+  { id: 'plan', on: true },
+  { id: 'finance', on: true }
 
 
   // {id:'asset',   on:true},
@@ -36,7 +36,8 @@ function initShell(){
   $('sideTog').onclick = () => setMin(!document.body.classList.contains('min'));
   setMin(!!store.get('sidemin'));
   let prof = store.get('profile') || {name:'ฉัน', img:''};
-  const avSet = (el, p) => { el.style.backgroundImage = p.img ? `url(${p.img})` : ''; el.textContent = p.img ? '' : (p.name || '?').trim().charAt(0).toUpperCase(); };
+  const avSet = (el, p) => { const src = p.img || p.google || ''; // รูปที่อัปโหลดเองมาก่อนรูป Google
+    el.style.backgroundImage = src ? `url("${src.replace(/["\\\n]/g, '')}")` : ''; el.textContent = src ? '' : (p.name || '?').trim().charAt(0).toUpperCase(); };
   function renderProf(){ avSet($('profAv'), prof); $('profName').textContent = prof.name; }
   $('profBtn').onclick = () => { $('pfName').textContent = prof.name; avSet($('pfAv'), prof); $('pfdlg').showModal(); };
   const saveProf = () => { store.set('profile', prof); renderProf(); avSet($('pfAv'), prof); };
@@ -58,6 +59,10 @@ function initShell(){
     location.href = 'login.html';
   };
   renderProf();
+  api('/me').then(({user}) => { // ชื่อจากบัญชี (ไม่มี displayName ใช้ชื่อหน้า @ ของอีเมล) โหลดไม่ได้ก็คงชื่อเดิม
+    prof.name = user.displayName || user.email.split('@')[0];
+    prof.google = /^https:\/\//.test(user.avatarUrl || '') ? user.avatarUrl : ''; saveProf();
+  }).catch(() => {});
   const CHEV = '<svg class="cv" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
   function setTheme(t, sync = true){
     if (sync && t !== document.documentElement.dataset.theme) api('/me/theme', 'PUT', {theme: t}).catch(() => {}); // บันทึกลงบัญชี (ล้มเหลวก็ใช้ค่าในเครื่องต่อ)
@@ -75,14 +80,14 @@ function initShell(){
     if (!menu.hidden) return closeMenu();
     menu.hidden = false; tb.setAttribute('aria-expanded', true);
     const r = tb.getBoundingClientRect();
-    menu.style.left = r.left + 'px'; menu.style.bottom = (innerHeight - r.top + 6) + 'px';
+    menu.style.right = (document.documentElement.clientWidth - r.right) + 'px'; menu.style.top = (r.bottom + 6) + 'px'; menu.style.maxHeight = (innerHeight - r.bottom - 14) + 'px'; menu.style.overflowY = 'auto';
     menu.querySelector('[aria-selected=true]').focus();
   };
   menu.onclick = e => { const b = e.target.closest('button[data-t]'); if (b) { setTheme(b.dataset.t); tb.focus(); } };
   document.addEventListener('click', closeMenu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); tb.focus(); } });
   const saved = document.documentElement.dataset.theme;
-  setTheme(['heavy','blue','matcha','kuromi','solo','dark','kobe','sao'].includes(saved) ? saved : 'heavy', false); // ค่าเก่า 'ocean' ถูกแทนด้วย heavy
+  setTheme(['heavy','blue','matcha','kuromi','solo','dark','kobe','gundam','sage','sao'].includes(saved) ? saved : 'heavy', false); // ค่าเก่า 'ocean' ถูกแทนด้วย heavy
   const THEMES = [...menu.querySelectorAll('button[data-t]')].map(b => b.dataset.t);
   api('/me/theme').then(d => { if (d && THEMES.includes(d.theme)) setTheme(d.theme, false); }).catch(() => {}); // null/ไม่รู้จัก = ใช้ค่าเริ่มต้นในเครื่อง
 }

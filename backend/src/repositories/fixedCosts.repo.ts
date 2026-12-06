@@ -1,11 +1,13 @@
 import { randomUUID } from 'node:crypto';
+import { fromSatang, toSatang } from '../services/finance.chart.js';
+import { open, seal, type Sealed } from './financeCrypto.js';
 import type { Db } from './tx.js';
 
 export interface FixedCostRow {
   id: string;
   name: string;
   day_of_month: number;
-  amount: string; // NUMERIC arrives as a string from pg; never parsed to float
+  amount: string; // decimal text; never parsed to float
   category_id: string | null;
   category_name: string | null;
   category_color_key: string | null;
@@ -14,18 +16,18 @@ export interface FixedCostRow {
   updated_at: Date;
 }
 
-const SELECT = `SELECT f.id, f.name, f.day_of_month, f.amount, f.category_id, f.is_active, f.created_at, f.updated_at,
+const SELECT = `SELECT f.id, f.name, f.day_of_month, f.amount, f.name_enc, f.amount_enc, f.category_id, f.is_active, f.created_at, f.updated_at,
   c.name AS category_name, c.color_key AS category_color_key
   FROM fixed_costs f LEFT JOIN expense_categories c ON c.id = f.category_id AND c.user_id = f.user_id`;
 
 export async function list(db: Db, userId: string): Promise<FixedCostRow[]> {
   const r = await db.query<FixedCostRow>(`${SELECT} WHERE f.user_id = $1 ORDER BY f.created_at, f.id`, [userId]);
-  return r.rows;
+  return r.rows.map((row) => open(userId, 'fixed_costs', row as FixedCostRow & Sealed));
 }
 
 export async function findById(db: Db, userId: string, id: string): Promise<FixedCostRow | null> {
   const r = await db.query<FixedCostRow>(`${SELECT} WHERE f.user_id = $1 AND f.id = $2`, [userId, id]);
-  return r.rows[0] ?? null;
+  return r.rows[0] ? open(userId, 'fixed_costs', r.rows[0] as FixedCostRow & Sealed) : null;
 }
 
 export async function count(db: Db, userId: string): Promise<number> {
@@ -38,9 +40,9 @@ export interface NewFixedCost { name: string; dayOfMonth: number; amount: string
 export async function insert(db: Db, userId: string, f: NewFixedCost): Promise<string> {
   const id = randomUUID();
   await db.query(
-    `INSERT INTO fixed_costs (id, user_id, name, day_of_month, amount, category_id, is_active)
-     VALUES ($1, $2, $3, $4, $5::numeric, $6, $7)`,
-    [id, userId, f.name, f.dayOfMonth, f.amount, f.categoryId, f.isActive],
+    `INSERT INTO fixed_costs (id, user_id, name_enc, day_of_month, amount_enc, category_id, is_active)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [id, userId, seal(userId, 'fixed_costs', 'name', f.name), f.dayOfMonth, seal(userId, 'fixed_costs', 'amount', f.amount), f.categoryId, f.isActive],
   );
   return id;
 }
@@ -57,15 +59,10 @@ export async function remove(db: Db, userId: string, id: string): Promise<boolea
 
 export interface FixedSummary { monthly: string; yearly: string; active: number; paused: number }
 
-/** All arithmetic in SQL NUMERIC (exact). */
+/** Summed in the app (amounts are encrypted), in integer satang. */
 export async function summary(db: Db, userId: string): Promise<FixedSummary> {
-  const r = await db.query(
-    `SELECT COALESCE(SUM(amount) FILTER (WHERE is_active), 0)::text AS monthly,
-            (COALESCE(SUM(amount) FILTER (WHERE is_active), 0) * 12)::text AS yearly,
-            count(*) FILTER (WHERE is_active)::int AS active,
-            count(*) FILTER (WHERE NOT is_active)::int AS paused
-       FROM fixed_costs WHERE user_id = $1`,
-    [userId],
-  );
-  return r.rows[0];
+  const rows = await list(db, userId);
+  const active = rows.filter((r) => r.is_active);
+  const monthly = active.reduce((a, r) => a + toSatang(r.amount), 0n);
+  return { monthly: fromSatang(monthly), yearly: fromSatang(monthly * 12n), active: active.length, paused: rows.length - active.length };
 }

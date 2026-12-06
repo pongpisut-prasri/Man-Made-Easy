@@ -30,6 +30,9 @@
 .step .ssub .t{flex:1 1 90px;min-width:0;overflow-wrap:anywhere} /* .step .t ด้านล่างมีค่าเท่ากัน จึงต้องระบุให้เจาะจงกว่า */
 .ssub.done .t{text-decoration:line-through;color:var(--muted)}
 .ssub input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.ssub[draggable]{cursor:grab}
+.ssub.dragging{opacity:.4}
+.ssub.over{outline:2px solid var(--ring)}
 .cnt{color:var(--muted);font-weight:400}
 .step{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:8px;cursor:grab}
 .step .num{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--tint);color:var(--tint-ink);font-weight:700;font-size:13px;flex-shrink:0}

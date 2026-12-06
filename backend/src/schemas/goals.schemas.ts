@@ -19,7 +19,7 @@ export const stepCreate = z.strictObject({ title: text, parentStepId: z.uuid().o
 export const stepUpdate = z.strictObject({ title: text.optional(), done: z.boolean().optional() })
   .refine((s) => s.title !== undefined || s.done !== undefined, { message: 'nothing to update' });
 
-export const stepReorder = z.strictObject({ stepIds: z.array(z.uuid()).max(500) });
+export const stepReorder = z.strictObject({ stepIds: z.array(z.uuid()), parentStepId: z.uuid().optional() });
 
 export type GoalCreate = z.infer<typeof goalCreate>;
 export type GoalUpdate = z.infer<typeof goalUpdate>;

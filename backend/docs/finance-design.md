@@ -32,7 +32,7 @@ Percent has 1 decimal (tenths of a percent), computed with the largest-remainder
 
 ### 1.6 Categories, seeding, delete
 - Name unique per user case-insensitively after trim (decision D6): unique index on `(user_id, lower(name))`; the original casing is kept for display. Thai has no case so this only matters for Latin names. Name stored trimmed, internal whitespace untouched; max 40 chars.
-- Default categories (decision D7): ที่อยู่อาศัย, อาหารและเครื่องดื่ม, ช้อปปิ้ง, เดินทาง, บันเทิง, สุขภาพ with `color_key` `c1..c6`. **Lazy seed, once per user, tracked by a marker row**, not by "has zero categories" (otherwise a user who deletes all categories gets them resurrected):
+- Default categories (decision D7): ที่อยู่อาศัย, อาหารและเครื่องดื่ม, ช้อปปิ้ง, เดินทาง, บันเทิง, สุขภาพ, Subscription with `color_key` `c1..c7`. **Lazy seed, once per user, tracked by a marker row**, not by "has zero categories" (otherwise a user who deletes all categories gets them resurrected):
   ```
   ensureSeeded(userId)   -- called at the start of every /finance/categories* and chart request
   BEGIN
