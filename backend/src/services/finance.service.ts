@@ -20,7 +20,7 @@ const MAX_FIXED = 200;
 const MAX_EXTRAS_PER_MONTH = 1000;
 const UNCATEGORIZED = 'ไม่ระบุหมวด';
 const OTHER = 'อื่นๆ';
-const DEFAULTS = ['ที่อยู่อาศัย', 'อาหารและเครื่องดื่ม', 'ช้อปปิ้ง', 'เดินทาง', 'บันเทิง', 'สุขภาพ', 'Subscription'];
+const DEFAULTS = ['ที่อยู่อาศัย', 'อาหารและเครื่องดื่ม', 'ช้อปปิ้ง', 'เดินทาง', 'บันเทิง', 'สุขภาพ', 'Subscription', 'NMIXX'];
 
 const notFound = () => new AppError(404, 'NOT_FOUND', 'Not found');
 const limitReached = (what: string) => new AppError(422, 'LIMIT_REACHED', `Limit reached for ${what}`);
