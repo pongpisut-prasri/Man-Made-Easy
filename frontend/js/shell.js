@@ -4,7 +4,8 @@ const MENU = [
   { id: 'agent', on: true },
   { id: 'lyfta', on: true },
   { id: 'plan', on: true },
-  { id: 'finance', on: true }
+  { id: 'finance', on: true },
+  { id: 'inprogress', on: true }
 
 
   // {id:'asset',   on:true},
@@ -87,7 +88,7 @@ function initShell(){
   document.addEventListener('click', closeMenu);
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); tb.focus(); } });
   const saved = document.documentElement.dataset.theme;
-  setTheme(['heavy','blue','matcha','kuromi','solo','dark','kobe','gundam','sage','sao'].includes(saved) ? saved : 'heavy', false); // ค่าเก่า 'ocean' ถูกแทนด้วย heavy
+  setTheme(['heavy','blue','matcha','kuromi','solo','dark','kobe','gundam','sage','sao','aomine','ironman','doom'].includes(saved) ? saved : 'heavy', false); // ค่าเก่า 'ocean' ถูกแทนด้วย heavy
   const THEMES = [...menu.querySelectorAll('button[data-t]')].map(b => b.dataset.t);
   api('/me/theme').then(d => { if (d && THEMES.includes(d.theme)) setTheme(d.theme, false); }).catch(() => {}); // null/ไม่รู้จัก = ใช้ค่าเริ่มต้นในเครื่อง
 }

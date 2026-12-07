@@ -1,12 +1,10 @@
 // เมนู "Lyfta Progress": HTML + CSS(โหลดจาก css/pages) + logic ของหน้านี้อยู่ในไฟล์นี้ที่เดียว ลงทะเบียนใน Pages (ดู js/core.js, js/shell.js)
-const lifts = store.get('lifts') || [
-  ['Bench Press','2026-10-06',50,8],['Bench Press','2026-10-20',52.5,8],['Bench Press','2026-11-03',55,6],['Bench Press','2026-11-17',57.5,6],['Bench Press','2026-12-01',60,5],
-  ['Squat','2026-10-08',70,8],['Squat','2026-10-22',75,8],['Squat','2026-11-05',80,6],['Squat','2026-11-19',85,5],
-];
-
-let lcur = '', lEdit = -1, lPicked = false; // lcur = ชื่อท่าที่เลือก ใช้ร่วมกันทั้งกราฟจาก Lyfta และบันทึกเอง
-
-const saveL = () => store.set('lifts', lifts);
+// บันทึกการยกของเดิมในเบราว์เซอร์ (หน้ากรอกถูกเอาออกแล้ว ยังใช้วาดกราฟท่าที่ไม่มีใน Lyfta) ไม่เอาแถวตัวอย่างที่เคยใส่มาให้
+const L_DEMO = new Set([
+  'Bench Press,2026-10-06,50,8','Bench Press,2026-10-20,52.5,8','Bench Press,2026-11-03,55,6','Bench Press,2026-11-17,57.5,6','Bench Press,2026-12-01,60,5',
+  'Squat,2026-10-08,70,8','Squat,2026-10-22,75,8','Squat,2026-11-05,80,6','Squat,2026-11-19,85,5',
+]);
+const lifts = (store.get('lifts') || []).filter(l => !L_DEMO.has(String(l)));
 
 // แถบล่องหนรอบแต่ละจุด (กว้างถึงกึ่งกลางจุดข้างๆ) เอาเมาส์ชี้ง่ายกว่าชี้ตัวจุด
 const hitCols = (xs, tips, h) => xs.map((x, i) => {
@@ -14,41 +12,23 @@ const hitCols = (xs, tips, h) => xs.map((x, i) => {
   return `<rect class="lhit" x="${l}" y="0" width="${r - l}" height="${h}" data-tip="${esc(tips[i])}"/>`;
 }).join('');
 
-function renderLifts(){
-  // ท่าจาก Lyfta มาก่อน ตามด้วยท่าที่บันทึกเองซึ่งไม่มีใน Lyfta
-  // shortcut: ท่า Lyfta ที่ชื่อซ้ำกันนับเป็นท่าเดียว ถ้าต้องแยกให้ใช้ exerciseId
-  const fromLyfta = [...new Set(hist.map(hName))], own = [...new Set(lifts.map(l => l[0]))].filter(n => !fromLyfta.includes(n));
-  const names = [...fromLyfta, ...own];
-  if (!lPicked || !names.includes(lcur)) lcur = names[0] || '';
-  const group = (label, list) => list.length ? `<optgroup label="${label}">${list.map(n => `<option>${esc(n)}</option>`).join('')}</optgroup>` : '';
-  $('lPick').hidden = !names.length;
-  $('lSel').innerHTML = group('จาก Lyfta', fromLyfta) + group('บันทึกเอง', own);
-  $('lSel').value = lcur;
-  $('lNames').innerHTML = names.map(n => `<option value="${esc(n)}">`).join('');
-  renderHistory();
-  const rows = lifts.map((l,i) => [l,i]).filter(([l]) => l[0] === lcur && (!$('lFrom').value || l[1] >= $('lFrom').value) && (!$('lTo').value || l[1] <= $('lTo').value)).sort((a,b) => a[0][1].localeCompare(b[0][1]));
-  if (!rows.length) { $('lDetail').innerHTML = `<div class="card"><p class="note">${$('lFrom').value || $('lTo').value ? 'ไม่มีบันทึกในช่วงวันที่ที่เลือก' : 'ยังไม่มีบันทึก กด "+ บันทึกการยก" เพื่อเริ่มต้น'}</p></div>`; return; }
-  const best = Math.max(...rows.map(([l]) => l[2])), first = rows[0][0][2], last = rows[rows.length-1][0][2], d = last - first;
-  // จุดกราฟ: น้ำหนักสูงสุดของแต่ละวัน
-  const byDay = new Map(); rows.forEach(([l]) => byDay.set(l[1], Math.max(byDay.get(l[1]) || 0, l[2])));
-  const pts = [...byDay], lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), span = hi - lo || 1;
-  const X = i => pts.length > 1 ? 40 + i * 520 / (pts.length - 1) : 300, Y = v => 150 - (v - lo) / span * 110;
-  const line = pts.map((p,i) => `${X(i)},${Y(p[1])}`).join(' ');
-  $('lDetail').innerHTML = `<div class="card">
-    <h2 class="sec" style="margin-top:0">${esc(lcur)}</h2>
-    <p class="note">ดีที่สุด <b>${best} กก.</b> · ล่าสุด <b>${last} กก.</b> · เปลี่ยนแปลง <b>${d > 0 ? '+' : ''}${+d.toFixed(2)} กก.</b> จากครั้งแรก</p>
-    <svg viewBox="0 0 600 180" class="lchart" role="img" aria-label="กราฟน้ำหนักที่ยก ${esc(lcur)}">
-      <polyline points="${line}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>
-      ${pts.map((p,i) => `<circle cx="${X(i)}" cy="${Y(p[1])}" r="4.5" fill="var(--accent)"/><text x="${X(i)}" y="${Y(p[1]) - 10}" text-anchor="middle" font-size="12" fill="var(--ink)">${p[1]}</text><text x="${X(i)}" y="172" text-anchor="middle" font-size="11" fill="var(--muted)">${fmtDay(p[0])}</text>`).join('')}
-      ${hitCols(pts.map((p,i) => X(i)), pts.map(p => `${fmtDay(p[0])}
-${p[1]} กก.`), 180)}
-    </svg>
-  </div>
-  <div class="card"><h2 class="sec" style="margin-top:0">ประวัติ</h2>${[...rows].reverse().map(([[n,dt,kg,rp],i]) => `<div class="row"><div>${kg} กก. × ${rp} ครั้ง<small>${fmtDay(dt)}</small></div>
-    <div class="acts">${icBtn(`data-ledit="${i}"`,'แก้ไขบันทึก','edit')}${icBtn(`data-ldel="${i}"`,'ลบบันทึก','del')}</div></div>`).join('')}</div>`;
-}
+// Lyfta ไม่ส่งกลุ่มกล้ามเนื้อมา จึงเดาจากชื่อท่า (ลำดับกฎสำคัญ: กฎที่เจาะจงต้องมาก่อน เช่น Leg Press ก่อน press ของอก)
+// shortcut: ท่าที่เดาผิด/ชื่อไทยจะลง "อื่นๆ" หรือผิดกลุ่ม ถ้าต้องแม่นให้เก็บกลุ่มรายท่าให้ผู้ใช้แก้เอง
+const L_RULES = [
+  ['ท้อง', /crunch|plank|sit.?up|leg raise|knee raise|russian twist|\babs?\b|core|hollow|mountain climber|side bend|wood.?chop/],
+  ['ขา/ก้น', /squat|lunge|\bleg\b|calf|hip |glute|hamstring|romanian|stiff|step.?up|abductor|adductor/],
+  ['คาร์ดิโอ', /\brun|treadmill|cycling|\bbike|rowing machine|elliptical|\bwalk|jump rope|cardio|stair/],
+  ['หลัง', /\blats?\b|straight.?arm/],
+  ['แขน', /tricep|skull|push.?down|close.?grip bench|(overhead|lying).*extension|bicep|curl|forearm|wrist/],
+  ['ไหล่', /shoulder|lateral raise|front raise|delt|overhead press|military|arnold|upright row|face pull|shrug|reverse fl/],
+  ['หลัง', /\brow|pull.?up|chin.?up|pull.?down|pullover|deadlift|back extension|hyperextension|good morning/],
+  ['อก', /bench|chest|\bfly|flye|push.?up|\bpec|\bdips?\b|press/],
+];
+const L_GROUPS = ['อก','หลัง','ไหล่','แขน','ขา/ก้น','ท้อง','คาร์ดิโอ','อื่นๆ'];
+const muscleOf = n => (L_RULES.find(([, re]) => re.test(n.toLowerCase())) || ['อื่นๆ'])[0];
+console.assert([['Leg Press','ขา/ก้น'],['Lat Pulldown','หลัง'],['Lateral Raise','ไหล่'],['Incline Bench Press','อก'],['Triceps Pushdown','แขน'],['Hanging Leg Raise','ท้อง']].every(([n, g]) => muscleOf(n) === g), 'muscleOf จัดกลุ่มผิด');
 
-// ประวัติรายท่าที่หลังบ้านเก็บจากการซิงก์ (ทุกวันที่ ไม่ผูกกับตัวกรองด้านบน) ไม่ใส่หน่วย: ยังไม่ยืนยันหน่วยของ Lyfta
+// ประวัติรายท่าที่หลังบ้านเก็บจากการซิงก์ (น้ำหนักเป็นกิโล หลังบ้านแปลงท่าที่บันทึกเป็นปอนด์ให้แล้ว)
 let hist = [], hErr = '', hLoaded = false;
 const hName = e => e.name || 'ท่า #' + e.exerciseId;
 const hNum = v => v === undefined ? '–' : v.toLocaleString('th-TH', {maximumFractionDigits: 2});
@@ -58,43 +38,62 @@ async function loadHistory(){
   try { hist = (await api('/lyfta/history')).exercises; hErr = ''; }
   catch (err) { hErr = err.message; }
   hLoaded = true;
-  renderLifts();
+  renderPage();
 }
 
-// เลือกท่าแล้วดึงประวัติของท่านั้นใหม่จากหลังบ้าน (ข้อมูลที่ซิงก์ไว้ ไม่ได้เรียก Lyfta)
-async function pickExercise(){
-  renderLifts();
-  const ex = hist.find(e => hName(e) === lcur);
-  if (!ex) return; // ท่าที่บันทึกเอง ไม่มีอะไรให้ดึง
-  const picked = lcur;
-  $('hBody').innerHTML = '<p class="note" role="status">กำลังโหลด...</p>';
-  try {
-    const q = ex.exerciseId ? 'exerciseId=' + ex.exerciseId : 'name=' + encodeURIComponent(ex.name);
-    const [fresh] = (await api('/lyfta/history?' + q)).exercises;
-    if (fresh) hist = hist.map(e => e === ex ? fresh : e);
-  } catch (err) {
-    if (picked === lcur) $('hBody').innerHTML = `<p class="note" role="alert">โหลดประวัติไม่สำเร็จ: ${esc(err.message)}</p>`;
-    return;
-  }
-  renderHistory(); // วาดตาม lcur ล่าสุด คำตอบที่มาช้าจึงไม่ทับท่าที่เลือกใหม่
+// ประวัติการเล่นจากที่ซิงก์ไว้: [วันที่, [ชื่อท่า]] ล่าสุดก่อน
+function playDays(){
+  const by = new Map();
+  hist.forEach(e => e.days.forEach(d => { if (!by.has(d.date)) by.set(d.date, new Set()); by.get(d.date).add(hName(e)); }));
+  return [...by].map(([date, names]) => [date, [...names]]).sort((a, b) => b[0].localeCompare(a[0]));
+}
+const playDay = d => new Date(d).toLocaleDateString('th-TH', {weekday: 'short', day: 'numeric', month: 'short', year: '2-digit', timeZone: 'UTC'});
+function playAgo(d){
+  const n = Math.round((Date.parse(new Intl.DateTimeFormat('en-CA').format(new Date())) - Date.parse(d)) / 864e5);
+  return n <= 0 ? 'วันนี้' : n === 1 ? 'เมื่อวาน' : `${n} วันที่แล้ว`;
 }
 
-function renderHistory(){
-  if (hErr) { $('hBody').innerHTML = `<p class="note" role="alert">โหลดประวัติไม่สำเร็จ: ${esc(hErr)}</p>`; return; }
-  const ex = hist.find(e => hName(e) === lcur);
-  if (!ex && !hLoaded) { $('hBody').innerHTML = '<p class="note" role="status">กำลังโหลด...</p>'; return; }
-  if (!ex) { $('hBody').innerHTML = `<p class="note">${hist.length ? 'ท่านี้ยังไม่มีประวัติจาก Lyfta' : 'ยังไม่มีประวัติที่บันทึกไว้ กด "ซิงก์จาก Lyfta" เพื่อดึงข้อมูล'}</p>`; return; }
-  const pts = ex.days.filter(d => d.topWeight !== undefined); // วันที่ไม่มีเซ็ตสำเร็จไม่มีตัวเลข: ไม่วาดเป็น 0
-  let chart = '<p class="note">ยังไม่มีเซ็ตที่มีทั้งน้ำหนักและจำนวนครั้ง จึงไม่มีกราฟ</p>';
-  if (pts.length) {
-    const vals = pts.flatMap(d => [d.topWeight, d.estimated1RM]), lo = Math.min(...vals), hi = Math.max(...vals);
-    const t0 = Date.parse(pts[0].date), t1 = Date.parse(pts.at(-1).date);
-    const X = d => t1 > t0 ? 50 + (Date.parse(d.date) - t0) / (t1 - t0) * 500 : 300, Y = v => hi > lo ? 140 - (v - lo) / (hi - lo) * 120 : 80;
-    const series = (k, color, dash) => `<polyline points="${pts.map(d => `${X(d)},${Y(d[k])}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}"/>`
-      + pts.map(d => `<circle cx="${X(d)}" cy="${Y(d[k])}" r="3.5" fill="${color}"/>`).join('');
-    const text = (x, y, anchor, s) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="var(--muted)">${s}</text>`;
-    chart = `<p class="note"><b style="color:var(--accent)">●</b> น้ำหนักสูงสุด (เส้นทึบ) · <b style="color:var(--ink)">●</b> 1RM โดยประมาณ (เส้นประ)</p>
-      <svg viewBox="0 0 600 175" class="lchart" role="img" aria-label="กราฟพัฒนาการ ${esc(ex.name)} ตัวเลขทั้งหมดอยู่ในตารางด้านล่าง">
+function renderPlayed(){
+  const days = playDays(), keep = $('lDay').value;
+  $('lLast').hidden = !days.length;
+  if (!days.length) return;
+  $('lLastDay').textContent = `${playDay(days[0][0])} (${playAgo(days[0][0])}) · ${days[0][1].length} ท่า`;
+  $('lDay').innerHTML = days.map(([d, names]) => `<option value="${esc(d)}">${playDay(d)} · ${names.length} ท่า</option>`).join('');
+  $('lDay').value = days.some(([d]) => d === keep) ? keep : days[0][0]; // ซิงก์ใหม่แล้วยังอยู่วันที่เลือกไว้
+  renderDay();
+}
+
+// ท่าที่เล่นในวันที่เลือก (ท่า Lyfta ชื่อซ้ำกันรวมเป็นแถวเดียว)
+function renderDay(){
+  const date = $('lDay').value, by = new Map();
+  hist.forEach(e => e.days.filter(d => d.date === date).forEach(d => {
+    const x = by.get(hName(e)) || {sets: 0};
+    x.sets += d.sets || 0;
+    if (d.topWeight !== undefined) x.top = Math.max(x.top || 0, d.topWeight);
+    by.set(hName(e), x);
+  }));
+  $('lDayList').innerHTML = [...by].map(([name, x]) => `<li><button type="button" data-pgshow="${esc(name)}" title="ดูกราฟ ${esc(name)}">${pgImg(name)}<span>${esc(name)}</span><small>${[x.sets && `${x.sets} เซ็ต`, x.top && `สูงสุด ${hNum(x.top)} กก.`].filter(Boolean).join(' · ')}</small></button></li>`).join('');
+}
+
+function renderPage(){
+  renderPlayed();
+  $('hMsg').textContent = hErr ? 'โหลดประวัติจาก Lyfta ไม่สำเร็จ: ' + hErr : hLoaded && !hist.length ? 'ยังไม่มีประวัติ กด "ซิงก์จาก Lyfta" เพื่อดึงข้อมูล' : '';
+  progRender(); // การ์ดลิงก์ท่าตามรายชื่อที่รู้จัก จึงวาดใหม่ทุกครั้งที่ประวัติเปลี่ยน
+}
+
+// ท่าที่รู้จัก: จาก Lyfta มาก่อน ตามด้วยที่เคยบันทึกเอง
+// shortcut: ท่า Lyfta ที่ชื่อซ้ำกันนับเป็นท่าเดียว ถ้าต้องแยกให้ใช้ exerciseId
+const exNames = () => [...new Set([...hist.map(hName), ...lifts.map(l => l[0])])];
+
+const H_LEGEND = '<b style="color:var(--accent)">●</b> น้ำหนักสูงสุด (เส้นทึบ) · <b style="color:var(--ink)">●</b> 1RM โดยประมาณ (เส้นประ)';
+function histSvg(name, pts){
+  const vals = pts.flatMap(d => [d.topWeight, d.estimated1RM]), lo = Math.min(...vals), hi = Math.max(...vals);
+  const t0 = Date.parse(pts[0].date), t1 = Date.parse(pts.at(-1).date);
+  const X = d => t1 > t0 ? 50 + (Date.parse(d.date) - t0) / (t1 - t0) * 500 : 300, Y = v => hi > lo ? 140 - (v - lo) / (hi - lo) * 120 : 80;
+  const series = (k, color, dash) => `<polyline points="${pts.map(d => `${X(d)},${Y(d[k])}`).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-dasharray="${dash}"/>`
+    + pts.map(d => `<circle cx="${X(d)}" cy="${Y(d[k])}" r="3.5" fill="${color}"/>`).join('');
+  const text = (x, y, anchor, s) => `<text x="${x}" y="${y}" text-anchor="${anchor}" font-size="12" fill="var(--muted)">${s}</text>`;
+  return `<svg viewBox="0 0 600 175" class="lchart" role="img" aria-label="กราฟพัฒนาการ ${esc(name)}">
         ${text(44, Y(hi) + 4, 'end', hNum(hi))}${hi > lo ? text(44, Y(lo) + 4, 'end', hNum(lo)) : ''}
         ${series('estimated1RM', 'var(--ink)', '6 5')}${series('topWeight', 'var(--accent)', 'none')}
         ${t1 > t0 ? text(50, 168, 'start', hDay(pts[0].date)) + text(550, 168, 'end', hDay(pts.at(-1).date)) : text(300, 168, 'middle', hDay(pts[0].date))}
@@ -102,68 +101,250 @@ function renderHistory(){
 น้ำหนักสูงสุด ${hNum(d.topWeight)} กก. × ${hNum(d.bestSetReps)}
 1RM โดยประมาณ ${hNum(d.estimated1RM)} กก.`), 175)}
       </svg>`;
-  }
-  $('hBody').innerHTML = chart + `<div class="tbl"><table>
-    <caption class="note" style="text-align:left">ประวัติรายวัน (ล่าสุดก่อน)</caption>
-    <thead><tr><th scope="col">วันที่</th>${['น้ำหนักสูงสุด','ครั้ง (เซ็ตหนักสุด)','1RM โดยประมาณ','ปริมาณรวม','เซ็ตที่นับ'].map(h => `<th scope="col" class="n">${h}</th>`).join('')}</tr></thead>
-    <tbody>${[...ex.days].reverse().map(d => `<tr><th scope="row">${hDay(d.date)}</th>${[d.topWeight, d.bestSetReps, d.estimated1RM, d.volume, d.sets].map(v => `<td class="n">${hNum(v)}</td>`).join('')}</tr>`).join('')}</tbody>
-  </table></div>`;
 }
 
-function openLift(i){
-  lEdit = i;
-  const [n,d,kg,rp] = i >= 0 ? lifts[i] : [lcur, new Date().toISOString().slice(0,10), '', ''];
-  $('lTitle').textContent = i >= 0 ? 'แก้ไขบันทึก' : 'บันทึกการยก';
-  $('lName').value = n; $('lDate').value = d; $('lKg').value = kg; $('lReps').value = rp;
-  $('ldlg').showModal();
+// โปรแกรมออกกำลังกาย: {name, day, items: [{name, sets | mins, group}]} (ของเดิมเป็นข้อความทั้งบรรทัด อ่านเป็นชื่อท่าที่ไม่มีจำนวนเซ็ต)
+// เก็บที่บัญชี (หลังบ้าน) libOk = โหลดสำเร็จแล้ว ก่อนนั้นห้ามบันทึก ไม่งั้นรายการว่างจะไปทับของจริง
+// shortcut: บันทึกทั้งชุด แก้พร้อมกันสองเครื่อง ครั้งหลังชนะ
+let programs = [], lImg = {}, libOk = false, libErr = '';
+const L_DAYS = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'];
+let pgEdit = -1;
+const pgNorm = x => typeof x === 'string' ? {name: x, sets: ''} : x;
+const pgClean = p => ({name: p.name.slice(0, 100), day: p.day || '', items: p.items.map(pgNorm).map(x => ({...x, name: x.name.slice(0, 200)}))});
+const savePrograms = async next => { await api('/lyfta/programs', 'PUT', {programs: next}); programs = next; };
+// ย้ายของเดิมในเบราว์เซอร์ขึ้นบัญชีครั้งเดียว (ไม่ลบต้นฉบับ) ธง libMoved กันไม่ให้ไปเข้าบัญชีอื่นที่ล็อกอินเครื่องเดียวกันทีหลัง
+async function moveLocal(){
+  if (store.get('libMoved')) return;
+  const extra = (store.get('programs') || []).map(pgClean).filter(p => p.name && !programs.some(x => x.name === p.name));
+  const images = Object.entries(store.get('lyftaImages') || {}).filter(([name, url]) => !Object.hasOwn(lImg, name) && String(url).startsWith('https://'));
+  if (extra.length) await savePrograms([...programs, ...extra]);
+  if (images.length) { await api('/lyfta/exercises', 'PUT', {exercises: images.map(([name, image]) => ({name, image}))}); Object.assign(lImg, Object.fromEntries(images)); }
+  store.set('libMoved', true);
+}
+async function loadLibrary(){
+  try {
+    ({programs, images: lImg} = await api('/lyfta/library'));
+    libOk = true; libErr = '';
+    await moveLocal();
+  } catch (err) { libErr = err.message; }
+  renderPage();
+}
+// รูปท่าจาก Lyfta (ลิงก์ https) ยังไม่มีรูปจะเห็นไอคอนดัมเบลแทน
+const L_BELL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>';
+const pgImg = name => `<span class="pgimg">${L_BELL}${Object.hasOwn(lImg, name) ? `<img src="${esc(lImg[name])}" alt="" loading="lazy">` : ''}</span>`;
+// แถวเลือกท่า: ติ๊กแล้วช่องตัวเลขจึงโผล่ (disabled ตอนซ่อน เพื่อไม่ให้ฟอร์มตรวจค่าช่องที่มองไม่เห็น)
+// คาร์ดิโอกรอกระยะเวลา (mins) กลุ่มอื่นกรอกจำนวนเซ็ต (sets)
+const pgRow = (item, on, group) => {
+  const {name} = item, [val, max, hint, unit] = group === 'คาร์ดิโอ' ? [item.mins, 600, 'ระยะเวลา', 'นาที'] : [item.sets, 99, 'จำนวนเซ็ต', 'เซ็ต'];
+  return `<div class="pgrow"><label><input type="checkbox" value="${esc(name)}"${on ? ' checked' : ''}>${pgImg(name)}<span>${esc(name)}</span></label><input type="number" min="1" max="${max}" step="1" value="${esc(String(val || ''))}" placeholder="${hint}" aria-label="${hint} (${unit}) ${esc(name)}"${on ? '' : ' hidden disabled'}><span class="pgunit" aria-hidden="true">${unit}</span></div>`;
+};
+
+function pgCount(){ // ตัวเลขบนแท็บ = จำนวนท่าที่เลือกในกลุ่มนั้น
+  $('pgTabs').querySelectorAll('button').forEach(b => { const n = $('pgPick').querySelectorAll(`[data-g="${b.dataset.g}"] :checked`).length; b.textContent = b.dataset.g + (n ? ` (${n})` : ''); });
+}
+function pgShow(g){
+  $('pgTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-selected', b.dataset.g === g));
+  $('pgPick').querySelectorAll('.pgpanel').forEach(x => x.hidden = x.dataset.g !== g);
+}
+
+// ชื่อท่าในโปรแกรม → ชื่อท่าที่รู้จัก (เลือกชื่อที่ยาวสุด กัน "Press" ชนะ "Press Incline")
+const pgKnown = name => exNames().sort((a, b) => b.length - a.length).find(n => name === n || name.startsWith(n + ' '));
+const PG_MAX = 4; // การ์ดแสดงไม่เกินนี้ ที่เหลือดูในหน้าต่าง
+function pgTiles(items){
+  const tile = ({name, sets, mins}) => {
+    const n = pgKnown(name);
+    const body = `${pgImg(n || name)}<span>${esc(name)}</span>${mins ? `<small>${esc(String(mins))} นาที</small>` : sets ? `<small>${esc(String(sets))} เซ็ต</small>` : ''}`;
+    return n ? `<li><button type="button" data-pgshow="${esc(n)}" title="ดูกราฟ ${esc(n)}">${body}</button></li>` : `<li><div>${body}</div></li>`;
+  };
+  return items.map(pgNorm).map(tile).join('');
+}
+
+function progRender(){
+  const order = p => p.day ? L_DAYS.indexOf(p.day) : L_DAYS.length; // เรียง จันทร์→อาทิตย์ ไม่ระบุวันไว้ท้าย
+  const days = playDays();
+  $('pgNew').disabled = !libOk;
+  // วันล่าสุดที่เล่นท่าใดท่าหนึ่งของโปรแกรมนี้
+  const played = p => { const names = new Set(p.items.map(pgNorm).map(x => pgKnown(x.name) || x.name)); return days.find(([, list]) => list.some(n => names.has(n)))?.[0]; };
+  $('pgErr').textContent = libErr ? (libOk ? 'ย้ายข้อมูลเดิมในเบราว์เซอร์ขึ้นบัญชีไม่สำเร็จ: ' : 'โหลดโปรแกรมจากบัญชีไม่สำเร็จ: ') + libErr : libOk ? '' : 'กำลังโหลดโปรแกรม...';
+  $('pgList').innerHTML = programs.length ? programs.map((p, i) => [p, i]).sort((a, b) => order(a[0]) - order(b[0])).map(([p, i]) => `<div class="skcard">
+    <div class="pgtop"><b>${esc(p.name)}</b><span class="acts">${icBtn(`type="button" data-pgedit="${i}"`, 'แก้ไข ' + esc(p.name), 'edit')}${icBtn(`type="button" data-pgdel="${i}"`, 'ลบ ' + esc(p.name), 'del')}</span></div>
+    <small style="color:var(--muted)">${p.day ? 'วัน' + esc(p.day) : 'ไม่ระบุวัน'} · ${p.items.length} ท่า${played(p) ? ` · เล่นล่าสุด ${playDay(played(p))}` : ''}</small>
+    <ol class="pgtiles">${pgTiles(p.items.slice(0, PG_MAX))}</ol><div class="pgfoot">${p.items.length > PG_MAX ? `<button type="button" data-pgmore="${i}">ดูเพิ่มเติม</button>` : ''}<button type="button" data-pgprog="${i}">ดู progress</button></div></div>`).join('') : libOk ? '<p class="note">ยังไม่มีโปรแกรม กด "+ สร้างโปรแกรม" เพื่อเริ่มต้น</p>' : '';
+}
+
+function progView(i){
+  const p = programs[i];
+  $('pgvTitle').textContent = p.name;
+  $('pgvSub').textContent = `${p.day ? 'วัน' + p.day : 'ไม่ระบุวัน'} · ${p.items.length} ท่า`;
+  $('pgvList').innerHTML = pgTiles(p.items);
+  $('pgvdlg').showModal(); $('pgvdlg').scrollTop = 0; // โฟกัสไปที่ปุ่มปิดจะเลื่อนลงล่างเอง
+}
+
+// จุดกราฟของท่าหนึ่ง: ประวัติจาก Lyfta ก่อน ถ้าไม่มีใช้ที่บันทึกเอง (น้ำหนักสูงสุดต่อวัน)
+function pgPoints(n){
+  const ex = hist.find(e => hName(e) === n);
+  if (ex) return ex.days.filter(d => d.topWeight !== undefined);
+  const by = new Map();
+  lifts.filter(l => l[0] === n).forEach(([, date, kg, reps]) => {
+    const d = by.get(date) || {date, topWeight: 0, bestSetReps: reps, estimated1RM: 0};
+    if (kg >= d.topWeight) { d.topWeight = kg; d.bestSetReps = reps; }
+    d.estimated1RM = Math.max(d.estimated1RM, Math.round(kg * (1 + reps / 30) * 10) / 10);
+    by.set(date, d);
+  });
+  return [...by.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+function pgPos(){ // ตำแหน่งท่าที่กำลังดูในหน้าต่าง progress
+  const box = $('pgpList'), n = box.children.length, i = Math.round(box.scrollLeft / (box.clientWidth || 1));
+  $('pgpPos').textContent = `ท่าที่ ${i + 1} จาก ${n}`;
+  $('pgpPrev').disabled = i <= 0; $('pgpNext').disabled = i >= n - 1;
+}
+
+function progChart(title, items){
+  $('pgpTitle').textContent = 'พัฒนาการ: ' + title;
+  $('pgpErr').textContent = hErr ? 'โหลดประวัติจาก Lyfta ไม่สำเร็จ: ' + hErr : hLoaded ? '' : 'กำลังโหลดประวัติ ปิดแล้วเปิดใหม่อีกครั้ง';
+  $('pgpList').innerHTML = items.map(pgNorm).map(({name}) => {
+    const n = pgKnown(name) || name, pts = pgPoints(n);
+    let body = '<p class="note">ยังไม่มีข้อมูลน้ำหนักของท่านี้ จึงไม่มีกราฟ</p>';
+    if (pts.length) {
+      const last = pts.at(-1).topWeight, d = last - pts[0].topWeight;
+      body = `<p class="note">ล่าสุด <b>${hNum(last)} กก.</b> · สูงสุด <b>${hNum(Math.max(...pts.map(x => x.topWeight)))} กก.</b> · เปลี่ยนแปลง <b>${d > 0 ? '+' : ''}${hNum(d)} กก.</b> จากครั้งแรก</p>${histSvg(n, pts)}`;
+    }
+    return `<section class="pgprog"><div class="pgproghead">${pgImg(n)}<h3>${esc(name)}</h3></div>${body}</section>`;
+  }).join('');
+  $('pgpdlg').showModal(); $('pgpdlg').scrollTop = 0; // โฟกัสไปที่ปุ่มปิดจะเลื่อนลงล่างเอง
+  $('pgpList').scrollLeft = 0; $('pgpTip').hidden = true; $('pgpPrev').parentElement.hidden = items.length < 2; pgPos();
+}
+
+function progOpen(i){
+  pgEdit = i;
+  const p = programs[i] || {name:'', day:'', items:[]};
+  $('pgTitle').textContent = i >= 0 ? 'แก้ไขโปรแกรม' : 'สร้างโปรแกรม';
+  $('pgName').value = p.name; $('pgDay').value = p.day; $('pgOther').value = $('pgMsg').textContent = '';
+  const chosen = p.items.map(pgNorm), all = [...new Set([...chosen.map(x => x.name), ...exNames()])];
+  const groupOf = name => chosen.find(x => x.name === name)?.group || muscleOf(name); // ท่าที่เพิ่มเองจำแท็บที่เพิ่มไว้
+  $('pgPick').innerHTML = L_GROUPS.map(g => { const list = all.filter(n => groupOf(n) === g);
+    return `<div class="pgpanel" role="tabpanel" aria-label="${g}" data-g="${g}">${list.map(name => { const c = chosen.find(x => x.name === name); return pgRow(c || {name}, !!c, g); }).join('') || '<p class="note pgnone">ยังไม่มีท่าในกลุ่มนี้ เพิ่มเองได้ด้านล่าง</p>'}</div>`; }).join('');
+  if (!all.some(n => Object.hasOwn(lImg, n))) $('pgMsg').textContent = 'ยังไม่มีรูปท่า: ปิดหน้าต่างนี้ แล้วกด "ซิงก์จาก Lyfta" หนึ่งครั้ง';
+  pgCount();
+  pgShow(chosen.length ? groupOf(chosen[0].name) : L_GROUPS[0]);
+  $('pgdlg').showModal();
 }
 
 Pages.lyfta = {
   nav: {label: "Lyfta Progress", icon: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>'},
   html: `
     <h1>Lyfta Progress</h1>
-    <p class="sub">บันทึกน้ำหนักที่ยกในแต่ละท่า แล้วดูพัฒนาการเป็นกราฟ</p>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px">
-      <label class="lf" id="lPick" style="flex:1;max-width:360px">เลือกท่า<select id="lSel"></select></label>
-      <button type="button" class="pri" id="lNew">+ บันทึกการยก</button>
-    </div>
-    <div class="card" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px">
-      <label class="lf">ตั้งแต่วันที่<input type="date" id="lFrom"></label>
-      <label class="lf">ถึงวันที่<input type="date" id="lTo"></label>
-      <button type="button" id="lClear">ล้างตัวกรอง</button>
+    <p class="sub">จัดโปรแกรมออกกำลังกาย แล้วซิงก์จาก Lyfta เพื่อดูพัฒนาการของแต่ละท่า</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
       <button type="button" id="lSync">ซิงก์จาก Lyfta (90 วัน)</button>
       <button type="button" id="lKeyDel">ลบ API key ที่บันทึกไว้</button>
+      <button type="button" class="pri" id="pgNew" style="margin-left:auto">+ สร้างโปรแกรม</button>
     </div>
-    <div class="card">
-      <h2 class="sec" style="margin-top:0">พัฒนาการจาก Lyfta</h2>
-      <div id="hBody"></div>
-    </div>
-    <div id="lDetail"></div>
-    <div id="lTip" class="ltip" role="tooltip" hidden></div>
+    <p class="note" id="hMsg" role="status"></p>
+    <p class="note" id="pgErr" role="status"></p>
+    <details class="card" id="lLast" hidden>
+      <summary>ประวัติการเล่น · เล่นล่าสุด <b id="lLastDay"></b></summary>
+      <label class="lf" style="max-width:320px;margin:12px 0 10px">เลือกวันที่<select id="lDay"></select></label>
+      <ol class="pgtiles" id="lDayList"></ol>
+    </details>
+    <div class="skgrid" id="pgList"></div>
 `,
   dialogs: `
-<dialog id="ldlg">
-  <form id="lform">
-    <h2 id="lTitle"></h2>
-    <label>ท่า<input id="lName" list="lNames" required maxlength="40"></label><datalist id="lNames"></datalist>
-    <label>วันที่<input id="lDate" type="date" required></label>
-    <label>น้ำหนัก (กก.)<input id="lKg" type="number" min="0" step="any" required></label>
-    <label>จำนวนครั้ง<input id="lReps" type="number" min="1" step="1" required></label>
-    <div class="btns"><button type="button" id="lCancel">ยกเลิก</button><button class="pri">บันทึก</button></div>
+<dialog id="pgvdlg" aria-labelledby="pgvTitle">
+  <h2 id="pgvTitle"></h2>
+  <p class="note" id="pgvSub" style="margin:0"></p>
+  <ol class="pgtiles" id="pgvList"></ol>
+  <div class="btns"><button type="button" id="pgvClose">ปิด</button></div>
+</dialog>
+<dialog id="pgpdlg" aria-labelledby="pgpTitle">
+  <h2 id="pgpTitle"></h2>
+  <p class="note" style="margin:0">${H_LEGEND}</p>
+  <p class="note" id="pgpErr" role="alert" style="margin:0"></p>
+  <div id="pgpList" tabindex="0" aria-label="กราฟของแต่ละท่า เลื่อนซ้ายขวาเพื่อดู"></div>
+  <div class="pgpnav"><button type="button" id="pgpPrev">‹ ก่อนหน้า</button><span id="pgpPos" role="status"></span><button type="button" id="pgpNext">ถัดไป ›</button></div>
+  <div id="pgpTip" class="ltip" role="tooltip" hidden></div>
+  <div class="btns"><button type="button" id="pgpClose">ปิด</button></div>
+</dialog>
+<dialog id="pgdlg" aria-labelledby="pgTitle">
+  <form id="pgform">
+    <h2 id="pgTitle"></h2>
+    <div class="pghead">
+      <label>ชื่อโปรแกรม<input id="pgName" required maxlength="40" placeholder="เช่น Push Day"></label>
+      <label>วันที่เล่น<select id="pgDay"><option value="">ไม่ระบุ</option>${L_DAYS.map(d => `<option>${d}</option>`).join('')}</select></label>
+    </div>
+    <div class="tabs pgtabs" id="pgTabs" role="tablist" aria-label="กลุ่มกล้ามเนื้อ">${L_GROUPS.map(g => `<button type="button" role="tab" data-g="${g}">${g}</button>`).join('')}</div>
+    <div class="pgpick" id="pgPick"></div>
+    <div class="pgadd"><input id="pgOther" maxlength="40" placeholder="เพิ่มท่าอื่นเข้ากลุ่มที่เปิดอยู่" aria-label="เพิ่มท่าอื่นเข้ากลุ่มที่เปิดอยู่"><button type="button" id="pgAdd">เพิ่ม</button></div>
+    <p class="note" id="pgMsg" role="status" style="margin:0"></p>
+    <div class="btns"><button type="button" id="pgCancel">ยกเลิก</button><button class="pri">บันทึก</button></div>
   </form>
 </dialog>
 `,
   init() { // ผูกอีเวนต์ครั้งเดียวหลังหน้าถูกสร้างใน DOM
-    $('lFrom').onchange = $('lTo').onchange = renderLifts;
-    const tip = $('lTip');
-    $('page-lyfta').onpointermove = $('page-lyfta').onpointerdown = e => { // pointerdown = แตะบนจอสัมผัส
+    $('pgNew').onclick = () => progOpen(-1);
+    $('pgCancel').onclick = () => $('pgdlg').close();
+    const pgToggle = box => { const n = box.closest('.pgrow').querySelector('[type=number]'); n.hidden = n.disabled = !box.checked; };
+    $('pgPick').onchange = e => { if (e.target.type === 'checkbox') { pgToggle(e.target); pgCount(); } };
+    $('pgTabs').onclick = e => { const b = e.target.closest('button'); if (b) pgShow(b.dataset.g); };
+    $('pgPick').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true); // รูปโหลดไม่ได้ = เหลือไอคอน
+    $('pgPick').addEventListener('invalid', e => pgShow(e.target.closest('.pgpanel').dataset.g), true); // ช่องผิดอยู่แท็บอื่น: เปิดแท็บนั้นให้เห็น
+    $('pgAdd').onclick = () => {
+      const name = $('pgOther').value.trim(); if (!name) return;
+      let box = [...$('pgPick').querySelectorAll('[type=checkbox]')].find(b => b.value === name);
+      if (!box) {
+        const panel = $('pgPick').querySelector('.pgpanel:not([hidden])');
+        panel.querySelector('.pgnone')?.remove(); panel.insertAdjacentHTML('beforeend', pgRow({name}, true, panel.dataset.g));
+        box = panel.lastElementChild.querySelector('[type=checkbox]');
+      }
+      box.checked = true; pgToggle(box); pgCount(); pgShow(box.closest('.pgpanel').dataset.g); $('pgOther').value = ''; box.closest('.pgrow').querySelector('[type=number]').focus();
+    };
+    $('pgOther').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('pgAdd').click(); } }; // Enter = เพิ่มท่า ไม่ใช่บันทึกฟอร์ม
+    $('pgform').onsubmit = async e => {
+      e.preventDefault();
+      const items = [...$('pgPick').querySelectorAll('[type=checkbox]:checked')].map(b => {
+        const group = b.closest('.pgpanel').dataset.g, value = +b.closest('.pgrow').querySelector('[type=number]').value || '';
+        return {name: b.value, [group === 'คาร์ดิโอ' ? 'mins' : 'sets']: value, group};
+      });
+      const p = {name: $('pgName').value.trim(), day: $('pgDay').value, items};
+      if (!p.name || !items.length) { $('pgMsg').textContent = !p.name ? 'กรอกชื่อโปรแกรมก่อน' : 'เลือกอย่างน้อย 1 ท่า'; return; }
+      try { await savePrograms(pgEdit >= 0 ? programs.with(pgEdit, p) : [...programs, p]); }
+      catch (err) { $('pgMsg').textContent = 'บันทึกไม่สำเร็จ: ' + err.message; return; } // ฟอร์มยังเปิด ข้อมูลที่เลือกไม่หาย
+      $('pgdlg').close(); progRender();
+    };
+    const pgOne = name => progChart(name, [{name}]);
+    $('lDay').onchange = renderDay;
+    $('lDayList').onclick = e => { const t = e.target.closest('button'); if (t) pgOne(t.dataset.pgshow); };
+    $('lDayList').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+    $('pgvClose').onclick = () => $('pgvdlg').close();
+    $('pgpClose').onclick = () => $('pgpdlg').close();
+    $('pgpList').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+    $('pgvList').onclick = e => { const t = e.target.closest('button'); if (t) { $('pgvdlg').close(); pgOne(t.dataset.pgshow); } };
+    $('pgvList').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+    $('pgList').onclick = async e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.dataset.pgshow) pgOne(t.dataset.pgshow);
+      else if (t.dataset.pgmore) progView(+t.dataset.pgmore);
+      else if (t.dataset.pgprog) { const p = programs[+t.dataset.pgprog]; progChart(p.name, p.items); }
+      else if (t.dataset.pgedit) progOpen(+t.dataset.pgedit);
+      else if (await confirmDel(`ลบโปรแกรม "${programs[+t.dataset.pgdel].name}"?`)) {
+        try { await savePrograms(programs.toSpliced(+t.dataset.pgdel, 1)); } catch (err) { alert('ลบไม่สำเร็จ: ' + err.message); }
+        progRender();
+      }
+    };
+    $('pgList').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true);
+    const dlg = $('pgpdlg'), tip = $('pgpTip');
+    dlg.onpointermove = dlg.onpointerdown = e => { // pointerdown = แตะบนจอสัมผัส
       const t = e.target.dataset.tip; tip.hidden = !t; if (!t) return;
       tip.textContent = t;
       tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
       tip.style.top = Math.max(e.clientY - tip.offsetHeight - 12, 8) + 'px';
     };
-    $('page-lyfta').onpointerleave = () => { tip.hidden = true; };
-    $('lClear').onclick = () => { $('lFrom').value = $('lTo').value = ''; renderLifts(); };
+    dlg.onpointerleave = () => { tip.hidden = true; };
+    const slide = step => $('pgpList').scrollBy({left: step * $('pgpList').clientWidth, behavior: 'smooth'});
+    $('pgpPrev').onclick = () => slide(-1);
+    $('pgpNext').onclick = () => slide(1);
+    $('pgpList').onscroll = () => { $('pgpTip').hidden = true; pgPos(); };
     $('lSync').onclick = async () => {
       const btn = $('lSync'), label = btn.textContent; btn.disabled = true; btn.textContent = 'กำลังซิงก์...'; // กันกดซ้ำ
       const day = n => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
@@ -174,38 +355,19 @@ Pages.lyfta = {
         }
         const { workouts } = await api('/lyfta/workouts', 'POST', {from: day(90), to: day(0)});
         let n = 0;
-        for (const w of workouts) for (const e of w.exercises) {
-          const numeric = e.sets.filter(s => s.weight !== null && s.reps !== null), done = numeric.filter(s => s.completed); // ไม่มีเซ็ตไหนติ๊กเสร็จ = นับทุกเซ็ต (ตรงกับหลังบ้าน)
-          const top = (done.length ? done : numeric).reduce((a, s) => !a || s.weight > a.weight ? s : a, null);
-          if (!top || !e.name) continue;
-          const i = lifts.findIndex(l => l[0] === e.name && l[1] === w.date); // แทนที่แถวชื่อ+วันเดียวกัน
-          const row = [e.name, w.date, top.weight, top.reps];
-          i >= 0 ? lifts[i] = row : lifts.push(row); n++;
-        }
-        saveL(); renderLifts(); alert(`ซิงก์แล้ว ${n} รายการ`);
+        for (const w of workouts) n += w.exercises.length;
+        await loadLibrary(); // หลังบ้านบันทึกชื่อท่าและรูปตอนซิงก์แล้ว
+        alert(`ซิงก์แล้ว ${n} รายการ · มีรูปท่า ${Object.keys(lImg).length} ท่า`);
       } catch (err) { alert(err.message); }
       finally { btn.disabled = false; btn.textContent = label; loadHistory(); } // ซิงก์ล้มเหลวก็ยังแสดงประวัติที่เก็บไว้
     };
     $('lKeyDel').onclick = async () => {
       try { await api('/lyfta/key', 'DELETE'); alert('ลบ API key แล้ว'); } catch (err) { alert(err.message); }
     };
-    $('lCancel').onclick =() => $('ldlg').close();
-    $('lform').onsubmit = e => {
-      e.preventDefault();
-      const row = [$('lName').value.trim(), $('lDate').value, +$('lKg').value, +$('lReps').value];
-      lEdit >= 0 ? lifts[lEdit] = row : lifts.push(row);
-      lcur = row[0]; lPicked = true; saveL(); $('ldlg').close(); renderLifts();
-    };
-    $('lSel').onchange = () => { lcur = $('lSel').value; lPicked = true; pickExercise(); };
-    $('lNew').onclick = () => openLift(-1);
-    $('lDetail').onclick = async e => {
-      const t = e.target.closest('button'); if (!t) return;
-      if (t.dataset.ledit) openLift(+t.dataset.ledit);
-      if (t.dataset.ldel && await confirmDel('ลบบันทึกนี้?')) { lifts.splice(+t.dataset.ldel, 1); saveL(); renderLifts(); }
-    };
   },
   render() { // เรียกทุกครั้งที่เปิดเมนูนี้
-    renderLifts();
+    renderPage();
+    loadLibrary();
     loadHistory();
   },
 };

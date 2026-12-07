@@ -15,20 +15,20 @@
 [data-theme=sao]{--bg:#120709;--card:#1d0d10;--ink:#f6eaeb;--muted:#bb9ea1;--line:#4a1d22;--accent:#e11d2e;--tint:#3a1015;--tint-ink:#ffb3ba;--ring:#a31824;--done-bg:#2a0f13;--cur-bg:#4a1219;--glow:225,29,46;
   --side-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%23e11d2e' stroke-opacity='.14' stroke-width='2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%23e11d2e' stroke-opacity='.14' stroke-width='2'/%3E%3C/svg%3E"),linear-gradient(180deg,#1c0609,#070203);--side-ink:#d9b8bc;--nav-bar:#ff5a66;--brand-ink:#ffb3ba;
   --c1:#e11d2e;--c2:#fb923c;--c3:#fcd34d;--c4:#9ca3af;--c5:#fca5a5;--c6:#7f1d1d;color-scheme:dark}
-/* Blue Valentine: น้ำเงินรอยัลเข้ม + ฟ้าน้ำแข็ง/เงิน ตามปกอัลบั้ม */
-[data-theme=blue]{--bg:#eef3fc;--card:#fff;--ink:#0f1b3d;--muted:#5a6788;--line:#dde5f3;--accent:#1f46c9;--tint:#e3ebfd;--tint-ink:#17359b;--ring:#9db6f2;--done-bg:#f3f6fd;--cur-bg:#d5e1fb;--glow:31,70,201;
-  --side-bg:radial-gradient(circle at 15% 10%,rgba(255,255,255,0.9) 0 1px,transparent 1.6px),radial-gradient(circle at 70% 18%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 40% 38%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 88% 55%,rgba(255,255,255,0.8) 0 1px,transparent 1.6px),radial-gradient(circle at 22% 70%,rgba(255,255,255,0.7) 0 1px,transparent 1.6px),radial-gradient(circle at 62% 84%,rgba(255,255,255,0.6) 0 1px,transparent 1.6px),radial-gradient(circle at 8% 46%,rgba(255,255,255,0.5) 0 1px,transparent 1.6px),linear-gradient(180deg,#081660 0%,#1a3bc4 60%,#3a60dc 100%);--side-ink:#d9e4ff;--nav-bar:#cfe3ff;--brand-ink:#e6f0ff;
-  --c1:#14308f;--c2:#2f5bdc;--c3:#7ba3ff;--c4:#b9c6d9;--c5:#5cc8f0;--c6:#8a93b8;
-  --body-img:radial-gradient(circle at 100% 0%,rgba(158,192,255,.4),transparent 45%),radial-gradient(circle at 0% 100%,rgba(207,227,255,.5),transparent 40%);color-scheme:light}
+/* Blue Valentine: ฟ้าโคบอลต์หม่นของฉาก + ขาวกระเบื้อง ลาเวนเดอร์ กรมท่าของดอกไม้ ตามปกอัลบั้ม */
+[data-theme=blue]{--bg:#e9edf5;--card:#fff;--ink:#1b2340;--muted:#565f7c;--line:#d6dcea;--accent:#3f5f9e;--tint:#e6e6f6;--tint-ink:#33457a;--ring:#b3a8dc;--done-bg:#f4f5fb;--cur-bg:#dadcf3;--glow:63,95,158;
+  --side-bg:radial-gradient(circle at 82% 8%,rgba(255,255,255,.18),transparent 30%),linear-gradient(180deg,#34538c 0%,#486aa6 60%,#5f7db3 100%);--side-ink:#f0f3fc;--nav-bar:#d8cff5;--brand-ink:#fff;
+  --c1:#3f5f9e;--c2:#6fa3d8;--c3:#a99bd6;--c4:#1f2748;--c5:#c9cd7e;--c6:#b7c0d4;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(169,155,214,.32),transparent 45%),radial-gradient(circle at 0% 100%,rgba(111,163,216,.28),transparent 42%);color-scheme:light}
 /* Kuromi: ดำ-ม่วงเข้ม + ชมพูสด ลายหัวใจ */
 [data-theme=kuromi]{--bg:#14081f;--card:#1f0f2e;--ink:#f7ecff;--muted:#b79ccb;--line:#3d2357;--accent:#c8239f;--tint:#3a1442;--tint-ink:#ffb6e6;--ring:#9b2c86;--done-bg:#261238;--cur-bg:#43174f;--glow:200,35,159;
   --side-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 32C10 24 10 14 16 14c3 0 5 2 6 4 1-2 3-4 6-4 6 0 6 10-6 18z' fill='%23ff4fa3' fill-opacity='.13'/%3E%3C/svg%3E"),linear-gradient(180deg,#1d0c2e,#08030f);--side-ink:#d9bfe8;--nav-bar:#ff5cb8;--brand-ink:#ffd1ee;
   --c1:#c8239f;--c2:#8b5cf6;--c3:#ff7ac6;--c4:#e9d5ff;--c5:#4c1d95;--c6:#9ca3af;
   --body-img:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M22 32C10 24 10 14 16 14c3 0 5 2 6 4 1-2 3-4 6-4 6 0 6 10-6 18z' fill='%23ff4fa3' fill-opacity='.06'/%3E%3C/svg%3E");color-scheme:dark}
 .logo-star,.logo-kuromi{display:none}
-[data-theme=blue] .logo-flower,[data-theme=kuromi] .logo-flower,[data-theme=blue] .waves,[data-theme=kuromi] .waves{display:none}
+[data-theme=blue] .logo-flower,[data-theme=kuromi] .logo-flower,[data-theme=kuromi] .waves{display:none} /* blue ใช้คลื่นขาวแทนผ้าปูโต๊ะบนปก */
 [data-theme=blue] .logo-star,[data-theme=kuromi] .logo-kuromi{display:block}
-.sw-blue{background:linear-gradient(135deg,#cfe3ff,#14308f)}
+.sw-blue{background:linear-gradient(135deg,#e9edf5 0 28%,#a99bd6 28% 48%,#486aa6 48% 78%,#1f2748 78%)}
 .sw-kuromi{background:linear-gradient(135deg,#ff5cb8,#1d0c2e)}
 /* Dark: เทาถ่านเข้ม + น้ำเงินสว่าง ใช้สบายตาตอนกลางคืน */
 [data-theme=dark]{--bg:#0f1115;--card:#181b21;--ink:#e7e9ee;--muted:#9aa1ad;--line:#2a2f38;--accent:#3b76e8;--tint:#1b2740;--tint-ink:#a9c6ff;--ring:#4467b8;--done-bg:#14181f;--cur-bg:#1d2b47;--glow:59,118,232;
@@ -100,3 +100,38 @@ body.min .themes .menu button{justify-content:flex-start;padding:8px 10px}
 
 [data-theme=sage] .ic.del{background:#fbeeec;border-color:#ecc9c3;color:#b4473c}
 [data-theme=sage] .ic.del:hover{background:#b4473c;border-color:#b4473c;color:#fff}
+/* Aomine Daiki: ดำ-กรมท่า + ฟ้าไฟฟ้าตอนเข้าโซน + ขลิบแดงชุดแข่ง เบอร์ 5 */
+[data-theme=aomine]{--bg:#070b16;--card:#0f1628;--ink:#e8f0ff;--muted:#93a3c4;--line:#223256;--accent:#1d6fe8;--tint:#10234a;--tint-ink:#9fd0ff;--ring:#38bdf8;--done-bg:#0c1426;--cur-bg:#12305f;--glow:56,189,248;
+  --side-bg:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='170'%3E%3Ctext x='205' y='150' text-anchor='end' font-family='Arial Black,Arial' font-size='170' font-weight='900' fill='%2338bdf8' fill-opacity='.13'%3E5%3C/text%3E%3C/svg%3E") no-repeat right bottom,linear-gradient(115deg,transparent 0 58%,rgba(56,189,248,.22) 58% 63%,transparent 63% 66%,rgba(225,29,46,.55) 66% 67.5%,transparent 67.5%),linear-gradient(180deg,#0b1a3a,#03050b);
+  --side-ink:#b9c9ea;--nav-bar:#38bdf8;--brand-ink:#7dd3fc;
+  --c1:#1d6fe8;--c2:#38bdf8;--c3:#e11d2e;--c4:#e8f0ff;--c5:#6366f1;--c6:#64748b;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(29,111,232,.28),transparent 45%);--hf:"Prompt","Anuphan";color-scheme:dark}
+[data-theme=aomine] .tabs button[aria-selected=true]{color:#38bdf8;border-bottom-color:#38bdf8} /* accent บนพื้นมืดคอนทราสต์ต่ำไป */
+.logo-aomine{display:none}
+[data-theme=aomine] .logo-flower,[data-theme=aomine] .waves{display:none}
+[data-theme=aomine] .logo-aomine{display:block}
+.sw-aomine{background:linear-gradient(135deg,#38bdf8 0 45%,#0b1a3a 45% 80%,#e11d2e 80%)}
+/* Iron Man: เกราะแดง-ทอง บนพื้นกันเมทัล + แสงฟ้าจากเตาปฏิกรณ์ */
+[data-theme=ironman]{--bg:#121115;--card:#1c1a20;--ink:#f7f1e6;--muted:#b3a99a;--line:#3a3138;--accent:#b8141f;--tint:#33261a;--tint-ink:#ffd36b;--ring:#7fe9ff;--done-bg:#19171c;--cur-bg:#3d2a14;--glow:245,185,46;
+  --side-bg:radial-gradient(circle at 50% 88%,rgba(220,250,255,.95) 0 7px,rgba(127,233,255,.7) 8px 16px,transparent 17px 21px,rgba(127,233,255,.45) 22px 25px,transparent 44px),linear-gradient(180deg,transparent 0 72%,#f5b92e 72% 73%,transparent 73%),linear-gradient(180deg,#8e0f18,#4a060b);
+  --side-ink:#ffe6c2;--nav-bar:#f5b92e;--brand-ink:#ffd36b;
+  --c1:#d32431;--c2:#f5b92e;--c3:#7fe9ff;--c4:#c9ced6;--c5:#8e0f18;--c6:#8a7f73;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(184,20,31,.25),transparent 45%);--hf:"Prompt","Anuphan";color-scheme:dark}
+[data-theme=ironman] .tabs button[aria-selected=true]{color:#ffd36b;border-bottom-color:#f5b92e} /* แดงบนพื้นมืดอ่านยาก */
+[data-theme=ironman] button.pri{border-color:#f5b92e}
+.logo-ironman{display:none}
+[data-theme=ironman] .logo-flower,[data-theme=ironman] .waves{display:none}
+[data-theme=ironman] .logo-ironman{display:block}
+.sw-ironman{background:radial-gradient(circle,#dff9ff 0 18%,#f5b92e 20% 55%,#b8141f 57%)}
+/* Dr. Doom: ผ้าคลุมเขียวเข้ม เกราะเหล็ก ตะขอทอง */
+[data-theme=doom]{--bg:#101312;--card:#1a1f1d;--ink:#e9eeeb;--muted:#9fada5;--line:#303a35;--accent:#2f6f3e;--tint:#1f3326;--tint-ink:#a9e6b4;--ring:#7ee08c;--done-bg:#161a19;--cur-bg:#243a28;--glow:90,200,110;
+  --side-bg:linear-gradient(180deg,transparent 0 76%,#c9a54a 76% 76.6%,transparent 76.6%),repeating-linear-gradient(100deg,transparent 0 34px,rgba(0,0,0,.22) 52px,transparent 70px),linear-gradient(180deg,#1f5230,#0b2414);
+  --side-ink:#e3ece6;--nav-bar:#c9a54a;--brand-ink:#d5dbd8;
+  --c1:#4fae63;--c2:#c9a54a;--c3:#aab4bc;--c4:#7ee08c;--c5:#2f6f3e;--c6:#6d7871;
+  --body-img:radial-gradient(circle at 100% 0%,rgba(47,111,62,.3),transparent 45%);--hf:"Prompt","Anuphan";color-scheme:dark}
+[data-theme=doom] .tabs button[aria-selected=true]{color:#a9e6b4;border-bottom-color:#7ee08c} /* accent บนพื้นมืดคอนทราสต์ต่ำไป */
+[data-theme=doom] button.pri{border-color:#c9a54a}
+.logo-doom{display:none}
+[data-theme=doom] .logo-flower,[data-theme=doom] .waves{display:none}
+[data-theme=doom] .logo-doom{display:block}
+.sw-doom{background:radial-gradient(circle,#c9a54a 0 22%,#aab4bc 24% 40%,#2f6f3e 42%)}

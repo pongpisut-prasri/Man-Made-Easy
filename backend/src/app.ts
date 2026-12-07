@@ -34,6 +34,7 @@ export function createApp(deps: AppDeps): express.Express {
   // Must precede the global parser: body-parser skips already-parsed requests, so other routes keep 10kb.
   app.use('/api/v1/agents', express.json({ limit: '128kb' }));
   app.use('/api/v1/goals/:id/steps/order', express.json({ limit: '1mb' })); // lists every step id; step count is unlimited
+  app.use(['/api/v1/lyfta/programs', '/api/v1/lyfta/exercises'], express.json({ limit: '1mb' }));
   app.use(express.json({ limit: '10kb' }));
 
   const controller = createAuthController(createAuthService({ googleVerifier: deps.googleVerifier }));

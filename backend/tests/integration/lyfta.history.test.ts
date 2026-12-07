@@ -52,4 +52,28 @@ describe('lyfta history', () => {
     expect(await history(b)).toEqual([]);
     expect((await request(app).get('/api/v1/lyfta/history?from=bad').set('Authorization', a)).status).toBe(422);
   });
+
+  it('keeps exercise images and programs per account; a sync without image keeps the saved one', async () => {
+    const a = await user(3);
+    const b = await user(4);
+    const sync = (image?: string) => {
+      reply = [{ id: 1, workout_perform_date: '2026-01-05T05:00:00Z', exercises: [1, 2].map(() => ({ exercise_id: 2, excercise_name: 'Bench', exercise_image: image, sets: [] })) }];
+      return request(app).post('/api/v1/lyfta/workouts').set('Authorization', a).send({ apiKey: 'k', from: '2026-01-01', to: '2026-01-31' });
+    };
+    const library = async (who: string) => (await request(app).get('/api/v1/lyfta/library').set('Authorization', who)).body.data;
+    const put = (path: string, body: object) => request(app).put(`/api/v1/lyfta/${path}`).set('Authorization', a).send(body);
+
+    expect((await sync('https://img.example.test/bench.png')).status).toBe(200);
+    expect((await sync()).status).toBe(200);
+    expect((await library(a)).images).toEqual({ Bench: 'https://img.example.test/bench.png' });
+
+    const programs = [{ name: 'Push', day: 'จันทร์', items: [{ name: 'Bench', sets: 4, group: 'อก' }, { name: 'Run', mins: '' }] }];
+    expect((await put('programs', { programs })).status).toBe(204);
+    expect((await library(a)).programs).toEqual(programs);
+    expect((await put('programs', { programs: [{ name: '', day: '', items: [] }] })).status).toBe(422);
+    expect((await put('exercises', { exercises: [{ name: 'X', image: 'http://insecure.test/x.png' }] })).status).toBe(422);
+    expect((await put('exercises', { exercises: [{ name: 'Squat', image: 'https://img.example.test/squat.png' }] })).status).toBe(204);
+    expect(Object.keys((await library(a)).images).sort()).toEqual(['Bench', 'Squat']);
+    expect(await library(b)).toEqual({ programs: [], images: {} });
+  });
 });

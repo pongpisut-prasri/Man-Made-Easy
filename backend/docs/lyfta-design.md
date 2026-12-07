@@ -106,3 +106,9 @@ Idempotent upsert keyed by `(user_id, lyfta_workout_id)`; grants would follow th
 | L5 | Progress metrics | topWeight, volume, Epley 1RM from completed sets; range <= 92 days |
 | L6 | Treat `set_type_id` (warm-up) | Unknown meaning; include all completed sets until confirmed |
 | L7 | Ask Lyfta (support) to confirm ToS/commercial/personal use and `/exercises/progress` schema | Yes, low cost |
+
+## Weight unit (L3, checked against a live response 2026-12-07)
+
+- Workouts carry `weight_unit` (the account's unit; `kg` here). Exercises and sets carry no unit.
+- Set `weight` is in the unit the exercise was logged in (cable stations here: lb), while `total_volume` is in the account unit, with dumbbell pairs counted twice.
+- `lyfta.service.ts` (`toKg`) infers the pound exercises from `total_volume` for kg accounts. Unsolvable or ambiguous workouts keep the raw numbers.

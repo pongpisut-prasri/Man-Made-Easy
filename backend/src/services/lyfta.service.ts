@@ -5,7 +5,7 @@ const TZ = 'Asia/Bangkok';
 const MAX_PAGES = 10; // shortcut: 1000 workouts per request, raise if ranges get long
 
 export interface LyftaSet { weight: number | null; reps: number | null; completed: boolean }
-export interface LyftaExercise { exerciseId: number | null; name: string; type: string | null; sets: LyftaSet[] }
+export interface LyftaExercise { exerciseId: number | null; name: string; type: string | null; image: string | null; sets: LyftaSet[] }
 export interface LyftaWorkout {
   id: number; title: string; date: string; performedAt: string; bodyWeight: number | null;
   exercises: LyftaExercise[];
@@ -32,6 +32,45 @@ const round1 = (n: number) => Math.round(n * 10) / 10;
 const localDate = (iso: string) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(iso));
 const shift = (ymd: string, days: number) => new Date(Date.parse(ymd) + days * 864e5).toISOString().slice(0, 10);
 
+const KG_PER_LB = 0.45359237;
+const MAX_SOLVE = 12; // shortcut: 4^n search, longer workouts keep raw numbers
+
+/**
+ * Lyfta sends each exercise's weight in the unit it was logged in, with no field saying which (weight_unit is only the
+ * account's), but total_volume is in the account unit. So for a kg account, find which exercises must be pounds for the
+ * sets to add up to that total (each may also count twice: one dumbbell per hand). Only exercises that are pounds in
+ * every matching combination are converted; no match or ambiguity leaves the numbers as sent.
+ */
+function toKg(exercises: LyftaExercise[], total: number) {
+  const items = exercises
+    .map((e) => ({ e, v: e.sets.reduce((a, s) => a + (s.weight ?? 0) * (s.reps ?? 0), 0), kg: false, lb: false }))
+    .filter((x) => x.v > 0);
+  if (!items.length || items.length > MAX_SOLVE) return;
+  const rest = items.map((_, i) => items.slice(i).reduce((a, x) => a + x.v * 2, 0)); // most the tail can still add
+  const picked: boolean[] = [];
+  let found = false;
+  const walk = (i: number, left: number) => {
+    if (left < -0.1 || left > (rest[i] ?? 0) + 0.1) return;
+    const item = items[i];
+    if (!item) { // left is ~0: a match
+      found = true;
+      items.forEach((x, j) => { if (picked[j]) x.lb = true; else x.kg = true; });
+      return;
+    }
+    for (const lb of [false, true]) {
+      for (const hands of [1, 2]) {
+        picked[i] = lb;
+        walk(i + 1, left - item.v * hands * (lb ? KG_PER_LB : 1));
+      }
+    }
+  };
+  walk(0, total);
+  if (!found) return;
+  for (const x of items) {
+    if (x.lb && !x.kg) x.e.sets = x.e.sets.map((s) => (s.weight === null ? s : { ...s, weight: round1(s.weight * KG_PER_LB) }));
+  }
+}
+
 function mapWorkout(w: unknown, from: string, to: string): LyftaWorkout | null {
   if (!isObj(w)) return null;
   const at = str(w.workout_perform_date);
@@ -43,9 +82,12 @@ function mapWorkout(w: unknown, from: string, to: string): LyftaWorkout | null {
     exerciseId: num(e.exercise_id),
     name: str(e.excercise_name) ?? '', // Lyfta's own spelling
     type: str(e.exercise_type),
+    image: str(e.exercise_image)?.startsWith('https://') ? (e.exercise_image as string) : null,
     sets: (Array.isArray(e.sets) ? e.sets : []).filter(isObj)
       .map((s) => ({ weight: num(s.weight), reps: num(s.reps), completed: s.is_completed === true })),
   }));
+  const total = num(w.total_volume);
+  if (w.weight_unit === 'kg' && total !== null) toKg(exercises, total);
   return { id, title: str(w.title) ?? '', date, performedAt: at, bodyWeight: num(w.body_weight), exercises };
 }
 

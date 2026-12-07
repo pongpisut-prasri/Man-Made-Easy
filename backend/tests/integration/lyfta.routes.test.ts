@@ -15,12 +15,13 @@ const memKeys = () => {
     remove: async (u: string) => { m.delete(u); },
   };
 };
+const noLibrary = { get: async () => ({ programs: [], images: {} }), saveExercises: async () => {}, savePrograms: async () => {} };
 const noHistory = { save: async () => {}, find: async () => [] };
 const mk = (f = lyfta(), limitPerMin?: number) => {
   const app = express();
   app.set('trust proxy', false);
   app.use(express.json({ limit: '10kb' }));
-  app.use('/api/v1/lyfta', createLyftaRouter({ fetch: f as any, limitPerMin, keys: memKeys(), history: noHistory }));
+  app.use('/api/v1/lyfta', createLyftaRouter({ fetch: f as any, limitPerMin, keys: memKeys(), history: noHistory, library: noLibrary }));
   app.use(notFound, errorHandler);
   return { app, f };
 };

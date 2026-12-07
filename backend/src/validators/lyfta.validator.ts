@@ -22,6 +22,18 @@ export const progressBody = z.object({
 }).refine(ordered, orderedMsg).refine(inRange, rangeMsg)
   .refine((b) => b.exerciseId !== undefined || b.name !== undefined, { path: ['exerciseId'], message: 'exerciseId or name is required' });
 
+const amount = (max: number) => z.union([z.literal(''), z.number().int().min(1).max(max)]).optional();
+export const programsBody = z.object({
+  programs: z.array(z.object({
+    name: z.string().min(1).max(100),
+    day: z.string().max(20),
+    items: z.array(z.object({ name: z.string().min(1).max(200), group: z.string().max(40).optional(), sets: amount(99), mins: amount(600) })).max(100),
+  })).max(100),
+}).strict();
+export const exercisesBody = z.object({
+  exercises: z.array(z.object({ name: z.string().min(1).max(200), image: z.url({ protocol: /^https$/ }).max(2000) })).max(2000),
+}).strict();
+
 // GET /history reads our own DB, so no range cap (no Lyfta quota involved).
 export const historyQuery = z.object({
   from: day.optional(), to: day.optional(),

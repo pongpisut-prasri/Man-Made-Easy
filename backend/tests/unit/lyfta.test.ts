@@ -20,7 +20,7 @@ describe('getWorkouts', () => {
     const r = await getWorkouts('k', '2026-08-21', '2026-08-21', pages([w(1, '2026-08-20T17:05:00.000Z', [e]), w(2, '2026-08-20T10:00:00.000Z')]) as any);
     expect(r.map((x) => x.id)).toEqual([1]);
     expect(r[0].bodyWeight).toBe(70);
-    expect(r[0].exercises[0]).toMatchObject({ exerciseId: 2, name: 'Bench', type: 'weight_reps' });
+    expect(r[0].exercises[0]).toMatchObject({ exerciseId: 2, name: 'Bench', type: 'weight_reps', image: null }); // no exercise_image -> null
     expect(r[0].exercises[0].sets).toEqual([{ weight: 80, reps: 5, completed: true }, { weight: null, reps: 3, completed: false }]);
   });
   it('2026-12-05T18:30Z lands on Dec 6 Bangkok; request is padded by a day', async () => {
@@ -74,6 +74,24 @@ describe('getWorkouts', () => {
     const spies = (['log', 'error', 'warn', 'info'] as const).map((m) => vi.spyOn(console, m).mockImplementation(() => {}));
     await getWorkouts('SECRET-KEY', '2026-01-01', '2026-01-01', (async () => new Response('', { status: 500 })) as any).catch(() => {});
     spies.forEach((s) => { expect(JSON.stringify(s.mock.calls)).not.toContain('SECRET-KEY'); s.mockRestore(); });
+  });
+});
+
+describe('weight units', () => {
+  const bench = ex(1, 'Bench', [['70', '8', true]]); // kg: 560
+  const row = ex(2, 'Cable Row', [['218.26', '11', true]]); // lb: 99 kg
+  const curl = ex(3, 'Hammer Curl', [['7.5', '10', true]]); // kg, two dumbbells: 150
+  const weights = async (extra: object) =>
+    (await getWorkouts('k', '2026-01-01', '2026-01-02', pages([w(1, '2026-01-01T05:00:00Z', [bench, row, curl], extra)])))[0]!
+      .exercises.map((e) => e.sets[0]!.weight);
+
+  it('converts the exercises that total_volume shows were logged in pounds', async () => {
+    const total_volume = 560 + 218.26 * 11 * 0.45359237 + 150;
+    expect(await weights({ weight_unit: 'kg', total_volume: Math.round(total_volume * 10) / 10 })).toEqual([70, 99, 7.5]);
+  });
+  it('keeps the numbers as sent when nothing adds up, or without a kg account unit', async () => {
+    expect(await weights({ weight_unit: 'kg', total_volume: 1 })).toEqual([70, 218.26, 7.5]);
+    expect(await weights({ total_volume: 1799.1 })).toEqual([70, 218.26, 7.5]);
   });
 });
 
