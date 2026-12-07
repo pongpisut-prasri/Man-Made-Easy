@@ -224,6 +224,13 @@ describe('todo goal derived done', () => {
 });
 
 describe('recurring reset', () => {
+  it('freq none is accepted and keeps marks', async () => {
+    const t = (await call('post', A, '', { name: 'n', type: 'todo', freq: 'none' })).body.data;
+    expect(t).toMatchObject({ freq: 'none', period: 'none' });
+    const id = (await add(t.id, 'a')).steps[0].id as string;
+    await call('put', A, `/${t.id}/steps/${id}`, { done: true });
+    expect((await get(t.id)).steps[0].done).toBe(true);
+  });
   it('stale period unchecks everything and updates period on read; freq change keeps marks', async () => {
     const g = (await call('post', A, '', { name: 't', type: 'todo', freq: 'weekly' })).body.data.id as string;
     const id = (await add(g, 'a')).steps[0].id as string;

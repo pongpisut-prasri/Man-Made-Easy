@@ -1,5 +1,5 @@
 // เมนู "เป้าหมาย": HTML + CSS(โหลดจาก css/pages) + logic ของหน้านี้อยู่ในไฟล์นี้ที่เดียว ลงทะเบียนใน Pages (ดู js/core.js, js/shell.js)
-const FREQ = {daily:{n:'รายวัน', r:'ทุกวัน'}, weekly:{n:'รายสัปดาห์', r:'ทุกสัปดาห์ (เริ่มวันจันทร์)'}, monthly:{n:'รายเดือน', r:'ทุกเดือน'}};
+const FREQ = {daily:{n:'รายวัน', r:'ทุกวัน'}, weekly:{n:'รายสัปดาห์', r:'ทุกสัปดาห์ (เริ่มวันจันทร์)'}, monthly:{n:'รายเดือน', r:'ทุกเดือน'}, none:{n:'ไม่มีกำหนด'}};
 
 // ข้อมูลมาจาก API /goals ทั้งหมด (รีเซ็ตรอบของ To-do ทำที่หลังบ้าน)
 let goals = [], cur = 0, dragFrom = -1, dragParent, onText = null;
@@ -29,7 +29,7 @@ function renderPlans(){
       <span class="acts">${icBtn('data-act="rename"','เปลี่ยนชื่อเป้าหมาย','edit')}${icBtn('data-act="delplan"','ลบเป้าหมาย','del')}</span></h2>
     <p class="note">เสร็จแล้ว ${done} จาก ${total} ${u} (${pct}%)</p>
     <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="ความคืบหน้า"><i style="width:${pct}%"></i></div>
-    <p class="note" style="margin:16px 0 8px">${todo ? `ติ๊กเมื่อทำเสร็จแล้ว • รีเซ็ตอัตโนมัติ${FREQ[p.freq].r}` : 'ลากการ์ดเพื่อเรียงลำดับขั้นตอน'}</p>
+    <p class="note" style="margin:16px 0 8px">${todo ? `ติ๊กเมื่อทำเสร็จแล้ว • ${p.freq === 'none' ? 'ไม่รีเซ็ตอัตโนมัติ' : 'รีเซ็ตอัตโนมัติ' + FREQ[p.freq].r}` : 'ลากการ์ดเพื่อเรียงลำดับขั้นตอน'}</p>
     <div id="steps" class="${todo ? '' : 'cards'}">${p.steps.map((s,i)=>`<div class="step ${s.done?'done':''} ${!todo && s.id===p.currentStepId?'current':''} ${todo?'todo':''}" ${todo?'':'draggable="true"'} data-i="${i}" data-id="${s.id}">
       <div class="srow">
         ${todo ? '' : `<span class="num">${i+1}</span>`}
@@ -94,10 +94,11 @@ Pages.plan = {
       <label class="opt"><input type="radio" name="ptype" value="steps"><span><b>Step / Workflow</b><small>ขั้นตอนเรียงลำดับ ลากสลับได้ และมีขั้นตอนย่อย</small></span></label>
     </fieldset>
     <fieldset id="pFreqWrap" class="seg">
-      <legend>ทำซ้ำ (รายการจะรีเซ็ตเป็นยังไม่เสร็จเมื่อขึ้นรอบใหม่)</legend>
+      <legend>ทำซ้ำ (รายการจะรีเซ็ตเป็นยังไม่เสร็จเมื่อขึ้นรอบใหม่ ยกเว้น "ไม่มีกำหนด")</legend>
       <label class="opt"><input type="radio" name="pfreq" value="daily" checked><span><b>รายวัน</b></span></label>
       <label class="opt"><input type="radio" name="pfreq" value="weekly"><span><b>รายสัปดาห์</b></span></label>
       <label class="opt"><input type="radio" name="pfreq" value="monthly"><span><b>รายเดือน</b></span></label>
+      <label class="opt"><input type="radio" name="pfreq" value="none"><span><b>ไม่มีกำหนด</b></span></label>
     </fieldset>
     <div class="btns"><button type="button" id="pCancel">ยกเลิก</button><button class="pri">บันทึก</button></div>
   </form>

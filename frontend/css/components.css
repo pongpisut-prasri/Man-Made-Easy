@@ -60,6 +60,15 @@ dialog .pgrow input[type=checkbox]{flex:none;width:18px;height:18px;padding:0;ac
 .pgrow .pgimg{aspect-ratio:auto;width:72px;height:56px;flex:none;border:1px solid var(--line)}
 dialog .pgrow input[type=number]{flex:none;width:112px;padding:6px 8px;background:var(--card)}
 @media(max-width:700px){.pghead{grid-template-columns:1fr}}
+.lbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.lbar .pri{margin-left:auto}
+#pChips .chip.add{margin-left:auto}
+/* มือถือ: ปุ่มสร้างโปรแกรม/เป้าหมายลอยมุมขวาล่าง และเว้นท้ายหน้าไม่ให้ปุ่มบังข้อความ */
+@media(max-width:700px){
+  .lbar button{flex:1 1 auto}
+  .lbar .pri,#pChips .chip.add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;margin:0;padding:13px 18px}
+  #pChips .chip.add{border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;box-shadow:var(--btn-glow)}
+  main:has(#page-lyfta:not([hidden]),#page-plan:not([hidden])){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+}
 .pgadd{display:flex;gap:8px}.pgadd input{flex:1;min-width:0}
 #pgList{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
 .pgtop{display:flex;justify-content:space-between;align-items:center;gap:12px}

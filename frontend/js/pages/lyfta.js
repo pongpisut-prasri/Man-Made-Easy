@@ -236,10 +236,10 @@ Pages.lyfta = {
   html: `
     <h1>Lyfta Progress</h1>
     <p class="sub">จัดโปรแกรมออกกำลังกาย แล้วซิงก์จาก Lyfta เพื่อดูพัฒนาการของแต่ละท่า</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <div class="lbar">
       <button type="button" id="lSync">ซิงก์จาก Lyfta (90 วัน)</button>
       <button type="button" id="lKeyDel">ลบ API key ที่บันทึกไว้</button>
-      <button type="button" class="pri" id="pgNew" style="margin-left:auto">+ สร้างโปรแกรม</button>
+      <button type="button" class="pri" id="pgNew">+ สร้างโปรแกรม</button>
     </div>
     <p class="note" id="hMsg" role="status"></p>
     <p class="note" id="pgErr" role="status"></p>

@@ -6,6 +6,10 @@ describe('periodCode (Asia/Bangkok)', () => {
     expect(periodCode('daily', new Date('2026-12-07T16:59:59Z'))).toBe('2026-12-07');
     expect(periodCode('daily', new Date('2026-12-07T17:00:00Z'))).toBe('2026-12-08');
   });
+  it('none = same code forever, so nothing ever resets', () => {
+    expect(periodCode('none', new Date('2026-01-01T00:00:00Z'))).toBe('none');
+    expect(periodCode('none', new Date('2030-06-15T00:00:00Z'))).toBe('none');
+  });
   it('weekly = Monday of the Bangkok week', () => {
     expect(periodCode('weekly', new Date('2026-12-07T00:00:00Z'))).toBe('2026-12-07'); // Mon
     expect(periodCode('weekly', new Date('2026-12-13T16:59:00Z'))).toBe('2026-12-07'); // Sun 23:59 BKK

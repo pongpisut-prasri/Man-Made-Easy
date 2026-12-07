@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const FREQS = ['daily', 'weekly', 'monthly'] as const;
+export const FREQS = ['daily', 'weekly', 'monthly', 'none'] as const;
 export type Freq = (typeof FREQS)[number];
 
 const text = z.string().trim().min(1).max(80);
