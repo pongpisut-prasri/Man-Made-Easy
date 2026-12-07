@@ -1,0 +1,9 @@
+{
+  "name": "man-made-easy",
+  "private": true,
+  "description": "Lets Render's default commands (yarn, yarn start) at the repo root build and run backend/",
+  "scripts": {
+    "postinstall": "cd backend && npm ci --include=dev && npm run build",
+    "start": "cd backend && npm start"
+  }
+}
