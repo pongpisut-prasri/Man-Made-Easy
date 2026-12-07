@@ -30,12 +30,24 @@ function mount(){
   $('mainnav').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); show(a.dataset.page); } };
 }
 function initShell(){
+  const mobile = matchMedia('(max-width:700px)'); // ต้องตรงกับ breakpoint ใน layout.css
   function setMin(v){
-    document.body.classList.toggle('min', v); store.set('sidemin', v);
+    document.body.classList.toggle('min', v && !mobile.matches); store.set('sidemin', v); // จอมือถือไม่ใช้โหมดย่อ
     $('sideTog').setAttribute('aria-expanded', !v); $('sideTog').title = v ? 'ขยายเมนู' : 'ย่อเมนู';
   }
   $('sideTog').onclick = () => setMin(!document.body.classList.contains('min'));
   setMin(!!store.get('sidemin'));
+  // เมนูบนมือถือ: ระหว่างเปิด ส่วนอื่นของหน้ากดและโฟกัสไม่ได้
+  const setNav = open => {
+    document.body.classList.toggle('nav-open', open); $('navOpen').setAttribute('aria-expanded', open);
+    [document.querySelector('main'), document.querySelector('.themes'), $('navOpen')].forEach(el => el.inert = open);
+  };
+  const closeNav = () => { if (document.body.classList.contains('nav-open')) { setNav(false); $('navOpen').focus(); } };
+  $('navOpen').onclick = () => { setNav(true); document.querySelector('#mainnav a[aria-current]').focus(); };
+  $('navScrim').onclick = closeNav;
+  $('mainnav').addEventListener('click', e => { if (e.target.closest('a')) closeNav(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) closeNav(); });
+  mobile.onchange = () => { setNav(false); setMin(!!store.get('sidemin')); };
   let prof = store.get('profile') || {name:'ฉัน', img:''};
   const avSet = (el, p) => { const src = p.img || p.google || ''; // รูปที่อัปโหลดเองมาก่อนรูป Google
     el.style.backgroundImage = src ? `url("${src.replace(/["\\\n]/g, '')}")` : ''; el.textContent = src ? '' : (p.name || '?').trim().charAt(0).toUpperCase(); };

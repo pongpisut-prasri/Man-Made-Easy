@@ -92,7 +92,6 @@ body.min .themes .menu button{justify-content:flex-start;padding:8px 10px}
 [data-theme=sage] .prof{background:rgba(255,255,255,.6)}
 [data-theme=sage] nav a:hover,[data-theme=sage] .tog:hover,[data-theme=sage] .prof:hover{background:rgba(255,255,255,.75)}
 [data-theme=sage] nav a[aria-current=page]{background:#fff;color:#2f3b32}
-@media(max-width:700px){[data-theme=sage] .prof{background:none}}
 [data-theme=sage] body.min .prof{background:none}
 [data-theme=sage] .logo-flower,[data-theme=sage] .waves{display:none}
 [data-theme=sage] .logo-leaf{display:block}
