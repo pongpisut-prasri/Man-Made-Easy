@@ -67,7 +67,7 @@ dialog .pgrow input[type=number]{flex:none;width:112px;padding:6px 8px;backgroun
   .lbar button{flex:1 1 auto}
   .lbar .pri,#pChips .chip.add{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;margin:0;padding:13px 18px}
   #pChips .chip.add{border:1px solid var(--accent);border-radius:8px;background:var(--accent);color:#fff;box-shadow:var(--btn-glow)}
-  main:has(#page-lyfta:not([hidden]),#page-plan:not([hidden])){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  main:has(#page-lyfta:not([hidden]),#page-plan:not([hidden]),#page-memo:not([hidden]),#page-board:not([hidden])){padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 }
 .pgadd{display:flex;gap:8px}.pgadd input{flex:1;min-width:0}
 #pgList{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}

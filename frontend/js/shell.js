@@ -5,7 +5,10 @@ const MENU = [
   { id: 'lyfta', on: true },
   { id: 'plan', on: true },
   { id: 'finance', on: true },
-  { id: 'inprogress', on: true }
+  { id: 'inprogress', on: true },
+  { id: 'board', on: true },
+  { id: 'memo', on: true },
+  { id: 'excel', on: false }
 
 
   // {id:'asset',   on:true},

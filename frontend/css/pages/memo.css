@@ -1,0 +1,29 @@
+/* memo: การ์ดเรียงเป็นตาราง อันที่ปักหมุดมีขอบสีเน้น */
+.mmlist{list-style:none;margin:0;padding:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));align-items:start}
+.mmlist>.note{grid-column:1/-1}
+.mmcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.mmcard.pin{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}
+.mmtop{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.mmtop>b{font-size:19px;line-height:1.35;font-family:var(--hf),"Sarabun","Noto Sans Thai",sans-serif;padding-top:2px}
+.mmtop .acts{display:flex;gap:6px;flex:none}
+/* เนื้อหาที่จัดรูปแบบแล้ว: หัวข้อย่อย, bullet, ลำดับเลข, checklist */
+.mmtext{font-size:14px;color:var(--ink);max-height:20em;overflow:auto}
+.mmtext p{margin:0}
+.mmtext h3{margin:6px 0 2px;font-size:16px}
+.mmtext h3:first-child{margin-top:0}
+.mmtext ul,.mmtext ol{margin:2px 0;padding-left:22px}
+.mmtext ul{list-style:disc}
+.mmtext li{margin:2px 0}
+.mmtext .mmgap{height:.6em}
+.mmtext .mmchk{list-style:none;padding-left:0}
+.mmchk label{display:flex;gap:8px;align-items:flex-start;cursor:pointer}
+.mmchk input{flex:none;width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent)}
+.mmchk .done span{text-decoration:line-through;color:var(--muted)}
+/* กล่องเขียน: แถบปุ่มรูปแบบเหนือช่องข้อความ */
+.mmfield{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--muted)}
+.mmtools{display:flex;flex-wrap:wrap;gap:6px}
+.mmtools button{font-size:13px}
+.mmfield small{font-size:12px;line-height:1.5}
+.mmcard small{color:var(--muted);font-size:12px}
+.mmpin[aria-pressed=true]{color:var(--accent)}
+.mmpin[aria-pressed=true] svg{fill:currentColor}

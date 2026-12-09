@@ -1,0 +1,21 @@
+/* Excel: กล่องวางไฟล์ + ตารางแบบสเปรดชีต (หัวคอลัมน์และเลขแถวติดขอบเมื่อเลื่อน) */
+.xldrop{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:26px 16px;border:2px dashed var(--line);border-radius:14px;background:var(--card);color:var(--muted);text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.xldrop:hover,.xldrop.over,.xldrop:focus-within{border-color:var(--accent);color:var(--ink)}
+.xldrop.over{background:var(--tint)}
+.xldrop svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.xldrop b{color:var(--accent)}
+.xldrop small{font-size:12px}
+.xldrop input{position:absolute;width:1px;height:1px;opacity:0}
+.xlbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin:16px 0 8px}
+.xlbar>b{font-size:17px;overflow-wrap:anywhere}
+.xlchk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--muted);cursor:pointer}
+.xlchk input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.xltabs{flex-wrap:wrap;margin-bottom:8px}
+.xltabs:empty{display:none}
+.xlwrap{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+#xlTable{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+#xlTable th,#xlTable td{padding:6px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;max-width:360px;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+#xlTable thead th{position:sticky;top:0;z-index:2;background:var(--tint);color:var(--tint-ink);font-weight:600}
+#xlTable .xn{position:sticky;left:0;z-index:1;background:var(--bg);color:var(--muted);font-weight:400;text-align:right;font-size:12px;min-width:44px}
+#xlTable thead .xn{z-index:3;background:var(--tint)}
+#xlTable tbody tr:hover td{background:var(--tint)}
