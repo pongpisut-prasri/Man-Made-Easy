@@ -186,3 +186,7 @@ Required by `PUT /agents/:id`. Rendered SKILL.md is never stored.
 ## Encryption of finance data
 
 `fixed_costs` and `extra_expenses` store name and amount as AES-256-GCM ciphertext (`name_enc`, `amount_enc`, key `DATA_ENCRYPTION_KEY`, bound to owner and column). Sums and chart grouping run in the app. Legacy plaintext rows are still readable; `npx tsx src/db/encryptFinance.ts` encrypts them. Category names, dates and days stay plaintext. Losing the key loses the data.
+
+## Task board tables
+
+`board_projects`, `board_columns`, `board_fields`, `board_cards` (migrations `020_board_tables.sql`, `021_board_grants.sql`) are specified in `board-design.md` section 4.

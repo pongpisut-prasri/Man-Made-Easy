@@ -13,6 +13,8 @@ import { createFinanceRouter } from './routes/finance.routes.js';
 import { createLyftaRouter } from './routes/lyfta.routes.js';
 import { createGoalsRouter } from './routes/goals.routes.js';
 import { createGoalsController } from './controllers/goals.controller.js';
+import { createBoardController } from './controllers/board.controller.js';
+import { createBoardRouter } from './routes/board.routes.js';
 import { createAuthService } from './services/auth.service.js';
 import type { GoogleVerifier } from './services/google.service.js';
 
@@ -33,6 +35,7 @@ export function createApp(deps: AppDeps): express.Express {
   app.use(cors({ origin: config.CORS_ORIGINS }));
   // Must precede the global parser: body-parser skips already-parsed requests, so other routes keep 10kb.
   app.use('/api/v1/agents', express.json({ limit: '128kb' }));
+  app.use('/api/v1/board', express.json({ limit: '128kb' })); // worst valid card ~69kb (board-design B11)
   app.use('/api/v1/goals/:id/steps/order', express.json({ limit: '1mb' })); // lists every step id; step count is unlimited
   app.use(['/api/v1/lyfta/programs', '/api/v1/lyfta/exercises'], express.json({ limit: '1mb' }));
   app.use(express.json({ limit: '10kb' }));
@@ -45,6 +48,7 @@ export function createApp(deps: AppDeps): express.Express {
   app.use('/api/v1/finance', createFinanceRouter(createFinanceController(), deps.rateLimit ?? true));
   app.use('/api/v1/agents', createAgentsRouter(createAgentsController(), deps.rateLimit ?? true));
   app.use('/api/v1/goals', createGoalsRouter(createGoalsController(), deps.rateLimit ?? true));
+  app.use('/api/v1/board', createBoardRouter(createBoardController(), deps.rateLimit ?? true));
 
   app.use(notFound);
   app.use(errorHandler);

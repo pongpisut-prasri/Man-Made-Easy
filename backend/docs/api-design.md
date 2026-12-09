@@ -121,3 +121,7 @@ Completion rules: toggling a main step sets all its sub-steps; adding, toggling 
 `POST /api/v1/lyfta/workouts` also saves every exercise per Bangkok day (`lyfta_exercise_days`). Re-fetching a day overwrites it. Nothing is deleted, so a workout removed in Lyfta stays here. Only this endpoint saves; `/days` and `/progress` do not.
 
 `GET /api/v1/lyfta/history?from&to&exerciseId&name` (all optional, Bearer) -> `{data:{exercises:[{exerciseId,name,days:[{date,topWeight,bestSetReps,estimated1RM,volume,sets,setList:[{weight,reps,completed}]}]}]}}`. A day with no completed numeric set has only `date` and `setList`.
+
+## Task board
+
+`/api/v1/board/*` (projects, columns, custom fields, cards, move, one-time import; 128kb body limit) is specified in `board-design.md`. All routes require auth; foreign ids -> 404. Reuses `LIMIT_REACHED`(422).

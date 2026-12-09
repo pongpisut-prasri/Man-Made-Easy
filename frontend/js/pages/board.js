@@ -1,7 +1,8 @@
 // เมนู "ติดตามงาน": หลายโปรเจกต์ แต่ละโปรเจกต์มีขั้นตอน (คอลัมน์) และช่องข้อมูลการ์ดของตัวเอง ลากการ์ดย้ายขั้นตอน/สลับลำดับได้
-// shortcut: เก็บใน localStorage ของเบราว์เซอร์นี้เท่านั้น (เหมือน Memo / In Progress) ย้ายไปหลังบ้านเมื่ออยากใช้ข้ามเครื่อง
+// ข้อมูลเก็บที่หลังบ้าน (/board, ดู backend/docs/board-design.md) ใน localStorage เหลือแค่ 'boardCur' (โปรเจกต์ที่เปิดอยู่); ข้อมูลเก่า 'boards'/'board' นำเข้าครั้งเดียวผ่าน POST /board/import
 // ลากด้วย Pointer Events (ไม่ใช้ HTML5 drag ที่ใช้บนมือถือไม่ได้): เมาส์ลากทั้งการ์ด, นิ้วลากที่จุดจับ ⋮⋮ เพื่อให้ปัดเลื่อนหน้าได้ปกติ
-// ข้อมูล: {cur, projects: [{id, name, cols: [{id, name, color}], fields: [{id, name, type}], cards: [{title, desc, col, pri, due, color, tags, f: {fieldId: value}}]}]}
+// ข้อมูลในหน้า: bd = {cur, projects: [{id, name}] (รายการ), p: โปรเจกต์ที่เปิด {id, name, cols: [{id, name, color}], fields: [{id, name, type}], cards: [{id, title, desc, col, pri, due, color, tags, f: {fieldId: value}}]}}
+// สีว่าง/ความสำคัญว่าง/วันที่ว่าง = '' ในหน้า <-> null ที่ API
 // ขั้นตอนสุดท้ายของโปรเจกต์นับเป็น "เสร็จแล้ว" (ขีดฆ่า ไม่เตือนเลยกำหนด นับในสรุป)
 const BD_PRI = {'': 'ไม่ระบุ', low: 'ต่ำ', mid: 'กลาง', high: 'สูง'};
 const BD_COLORS = [['', 'ไม่มีสี'], ['#ef4444', 'แดง'], ['#f59e0b', 'ส้ม'], ['#22c55e', 'เขียว'], ['#3b82f6', 'ฟ้า'], ['#a855f7', 'ม่วง'], ['#ec4899', 'ชมพู']];
@@ -10,20 +11,51 @@ const bdId = () => Math.random().toString(36).slice(2, 9);
 const bdNewProject = name => ({id: bdId(), name, fields: [], cards: [],
   cols: [['จะทำ', ''], ['กำลังทำ', '#3b82f6'], ['เสร็จแล้ว', '#22c55e']].map(([n, c]) => ({id: bdId(), name: n, color: c}))});
 
-const bd = (() => {
-  const s = store.get('boards'); if (s && s.projects && s.projects.length) return s;
-  const p = bdNewProject('งานทั่วไป'), old = store.get('board'); // ย้ายข้อมูลจากบอร์ดรุ่นแรก (ไม่มีโปรเจกต์) เข้าโปรเจกต์แรก
-  if (Array.isArray(old) && old.length) {
-    const map = {todo: p.cols[0].id, doing: p.cols[1].id, done: p.cols[2].id};
-    p.cards = old.map(x => ({...x, col: map[x.col] || p.cols[0].id, color: '', tags: [], f: {}}));
-    store.set('boards', {cur: p.id, projects: [p]}); try { localStorage.removeItem('board'); } catch {}
-  }
-  return {cur: p.id, projects: [p]};
-})();
+const bd = {cur: store.get('boardCur'), projects: [], p: null};
+const bdUuid = id => /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(id); // id ที่ browser สร้างชั่วคราว (bdId) ไม่ใช่ uuid
+const bdFromApi = b => ({id: b.id, name: b.name, cols: b.columns.map(c => ({id: c.id, name: c.name, color: c.color || ''})), fields: b.fields.map(f => ({id: f.id, name: f.name, type: f.type})), cards: b.cards.map(bdCardFromApi)});
+const bdCardFromApi = c => ({id: c.id, title: c.title, desc: c.description, col: c.columnId, pri: c.priority || '', due: c.dueDate || '', color: c.color || '', tags: c.tags, f: c.fieldValues});
+const bdCardBody = x => ({columnId: x.col, title: x.title, description: x.desc, priority: x.pri || null, dueDate: x.due || null, color: x.color || null, tags: x.tags, fieldValues: x.f});
+const bdSettingsBody = (p, ids) => ({name: p.name,
+  columns: p.cols.map(c => ({...(ids && bdUuid(c.id) && {id: c.id}), name: c.name, color: c.color || null})),
+  fields: p.fields.map(f => ({...(ids && bdUuid(f.id) && {id: f.id}), name: f.name, type: f.type}))});
+function bdLocal(){ // ข้อมูลเก่าในเบราว์เซอร์ (รูปแบบเดิมของหน้านี้) ถ้ามี
+  const s = store.get('boards'); if (s && s.projects && s.projects.length) return s.projects;
+  const old = store.get('board'); if (!Array.isArray(old) || !old.length) return [];
+  const p = bdNewProject('งานทั่วไป'), map = {todo: p.cols[0].id, doing: p.cols[1].id, done: p.cols[2].id}; // บอร์ดรุ่นแรก (ไม่มีโปรเจกต์)
+  p.cards = old.map(x => ({...x, col: map[x.col] || p.cols[0].id, color: '', tags: [], f: {}}));
+  return [p];
+}
+const bdImportBody = p => ({name: p.name,
+  columns: p.cols.map(c => ({clientId: c.id, name: c.name, color: c.color || null})),
+  fields: p.fields.map(f => ({clientId: f.id, name: f.name, type: f.type})),
+  cards: p.cards.map(x => ({columnClientId: x.col, title: x.title, description: x.desc || '', priority: x.pri || null, dueDate: x.due || null, color: x.color || null, tags: x.tags || [], fieldValues: x.f || {}}))});
+async function bdLoad(){ // โหลดรายการโปรเจกต์ (+นำเข้าข้อมูลเก่า/สร้างโปรเจกต์แรกถ้าบัญชีว่าง) แล้วเปิดโปรเจกต์ปัจจุบัน
+  try {
+    bd.projects = await api('/board/projects');
+    if (!bd.projects.length) {
+      const loc = bdLocal(); let bs = [];
+      if (loc.length) {
+        try { bs = (await api('/board/import', 'POST', {projects: loc.map(bdImportBody)})).projects; ['boards', 'board'].forEach(k => { try { localStorage.removeItem(k); } catch {} }); } // ลบของเก่าหลังสำเร็จเท่านั้น
+        catch (e) { alert('นำเข้าข้อมูลเดิมในเครื่องไม่สำเร็จ (ข้อมูลเดิมยังอยู่ในเครื่อง): ' + e.message); }
+      }
+      if (!bs.length) bs = [await api('/board/projects', 'POST', bdSettingsBody(bdNewProject('งานทั่วไป')))];
+      bd.projects = bs.map(b => ({id: b.id, name: b.name}));
+      const oc = (store.get('boards') || {}).cur, k = loc.findIndex(p => p.id === oc);
+      bd.cur = bs[Math.max(k, 0)].id; bd.p = bdFromApi(bs[Math.max(k, 0)]);
+    } else {
+      if (!bd.projects.some(q => q.id === bd.cur)) bd.cur = bd.projects[0].id;
+      bd.p = bdFromApi(await api('/board/projects/' + bd.cur));
+    }
+    store.set('boardCur', bd.cur);
+  } catch (e) { bd.p = null; $('bdBoard').textContent = e.message; $('bdSum').textContent = ''; return; }
+  bdRender();
+}
 let bdEdit = -1, bdDrag = null, bdDraft = null;
 
-const P = () => bd.projects.find(p => p.id === bd.cur) || bd.projects[0];
-const bdSave = () => store.set('boards', bd);
+const P = () => bd.p;
+let bdQ = Promise.resolve(); // ย้ายการ์ดทีละคำขอตามลำดับ กันสลับลำดับกัน
+const bdMoveApi = (id, columnId, index) => { bdQ = bdQ.then(() => api(`/board/projects/${bd.p.id}/cards/${id}/move`, 'POST', {columnId, index})).catch(async e => { alert(e.message); await bdLoad(); }); };
 const bdToday = () => new Date().toLocaleDateString('sv'); // YYYY-MM-DD ตามเวลาเครื่อง
 const bdDate = (d, y) => new Date(d + 'T00:00:00').toLocaleDateString('th-TH', {day: 'numeric', month: 'short', ...(y && {year: '2-digit'})});
 const bdIsDone = (p, x) => x.col === p.cols[p.cols.length - 1].id;
@@ -55,7 +87,7 @@ function bdCard(p, x, i){
 }
 
 function bdRender(focusI){
-  const p = P(); bd.cur = p.id;
+  const p = P(); if (!p) return;
   $('bdProj').innerHTML = bd.projects.map(q => `<option value="${q.id}"${q.id === p.id ? ' selected' : ''}>${esc(q.name)}</option>`).join('');
   $('bdBoard').style.setProperty('--n', p.cols.length);
   $('bdBoard').innerHTML = p.cols.map(c => {
@@ -74,7 +106,7 @@ const bdCounts = () => document.querySelectorAll('#bdBoard .bdcol').forEach(c =>
 function bdFromDom(moved){
   const p = P(), lis = [...document.querySelectorAll('#bdBoard .bdcard')]; // เรียงตามคอลัมน์แล้วตามลำดับบนจอ
   p.cards = lis.map(li => ({...p.cards[+li.dataset.i], col: li.closest('.bdcol').dataset.col}));
-  bdSave(); return lis.indexOf(moved);
+  return lis.indexOf(moved);
 }
 
 // ---- ลากวาง ----
@@ -119,7 +151,8 @@ function bdUp(e){
   removeEventListener('pointermove', bdMove); removeEventListener('pointerup', bdUp); removeEventListener('pointercancel', bdUp);
   bdDrag = null; if (!d.on) return;
   d.ghost.remove(); d.card.classList.remove('bdph'); document.body.classList.remove('bddragging');
-  bdRender(bdFromDom(d.card));
+  const x = P().cards[+d.card.dataset.i], col = d.card.closest('.bdcol').dataset.col, at = [...d.card.parentElement.children].indexOf(d.card);
+  bdRender(bdFromDom(d.card)); bdMoveApi(x.id, col, at);
 }
 
 // ---- คีย์บอร์ด: Alt + ←/→ ย้ายขั้นตอน, Alt + ↑/↓ เลื่อนลำดับ ----
@@ -132,11 +165,11 @@ function bdKey(e){
   const p = P(), cs = p.cards, i = +card.dataset.i, x = cs[i], ci = p.cols.findIndex(c => c.id === x.col);
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
     const nc = p.cols[ci + (e.key === 'ArrowLeft' ? -1 : 1)]; if (!nc) return;
-    cs.splice(i, 1); x.col = nc.id; cs.push(x); bdSave(); return bdRender(cs.length - 1);
+    const n = cs.filter(y => y.col === nc.id).length; cs.splice(i, 1); x.col = nc.id; cs.push(x); bdMoveApi(x.id, nc.id, n); return bdRender(cs.length - 1);
   }
   const same = cs.map((y, k) => [y, k]).filter(([y]) => y.col === x.col).map(([, k]) => k), at = same.indexOf(i);
   const j = same[at + (e.key === 'ArrowUp' ? -1 : 1)]; if (j == null) return;
-  [cs[i], cs[j]] = [cs[j], cs[i]]; bdSave(); bdRender(j);
+  [cs[i], cs[j]] = [cs[j], cs[i]]; bdMoveApi(x.id, x.col, at + (e.key === 'ArrowUp' ? -1 : 1)); bdRender(j);
 }
 
 // ---- หน้าต่างการ์ด ----
@@ -177,16 +210,18 @@ function bdpRows(){
 async function bdpSave(e){
   e.preventDefault();
   const d = bdDraft; d.name = $('bdpName').value.trim();
-  if (d.isNew) { delete d.isNew; bd.projects.push(d); bd.cur = d.id; }
-  else {
-    const p = P(), keep = new Set(d.cols.map(c => c.id)), lost = p.cards.filter(x => !keep.has(x.col));
-    if (lost.length && !(await confirmDel(`ขั้นตอนที่ลบมีงาน ${lost.length} งาน จะย้ายไปไว้ที่ "${d.cols[0].name}" ยืนยันไหม?`))) return;
-    lost.forEach(x => { x.col = d.cols[0].id; });
-    const fids = new Set(d.fields.map(f => f.id));
-    p.cards.forEach(x => { for (const k in x.f || {}) if (!fids.has(k)) delete x.f[k]; }); // ลบค่าของช่องที่ถูกลบทิ้ง
-    Object.assign(p, {name: d.name, cols: d.cols, fields: d.fields});
-  }
-  bdSave(); $('bdpdlg').close(); bdRender();
+  try {
+    if (d.isNew) {
+      const b = await api('/board/projects', 'POST', bdSettingsBody(d));
+      bd.projects.push({id: b.id, name: b.name}); bd.cur = b.id; bd.p = bdFromApi(b); store.set('boardCur', bd.cur);
+    } else {
+      const p = P(), keep = new Set(d.cols.map(c => c.id)), lost = p.cards.filter(x => !keep.has(x.col));
+      if (lost.length && !(await confirmDel(`ขั้นตอนที่ลบมีงาน ${lost.length} งาน จะย้ายไปไว้ที่ "${d.cols[0].name}" ยืนยันไหม?`))) return;
+      const b = await api('/board/projects/' + p.id, 'PUT', bdSettingsBody(d, true)); // หลังบ้านย้ายการ์ดและล้างค่าช่องที่ลบให้เอง
+      bd.p = bdFromApi(b); bd.projects.find(q => q.id === b.id).name = b.name;
+    }
+  } catch (err) { alert(err.message); return; }
+  $('bdpdlg').close(); bdRender();
 }
 
 Pages.board = {
@@ -237,20 +272,22 @@ Pages.board = {
   init() {
     $('bdNew').onclick = () => bdOpen(-1);
     $('bdCancel').onclick = () => $('bddlg').close();
-    $('bdProj').onchange = e => { bd.cur = e.target.value; bdSave(); bdRender(); };
+    $('bdProj').onchange = async e => { bd.cur = e.target.value; store.set('boardCur', bd.cur); try { bd.p = bdFromApi(await api('/board/projects/' + bd.cur)); } catch (err) { alert(err.message); } bdRender(); };
     $('bdProjEdit').onclick = () => bdpOpen(false);
     $('bdProjNew').onclick = () => bdpOpen(true);
-    $('bdform').onsubmit = e => {
+    $('bdform').onsubmit = async e => {
       e.preventDefault();
       const p = P(), cs = p.cards, f = {};
       document.querySelectorAll('#bdFields [data-fid]').forEach(el => { const v = el.value.trim(); if (v) f[el.dataset.fid] = v; });
-      const x = {title: $('bdName').value.trim(), desc: $('bdDesc').value.trim(), col: $('bdCol').value, pri: $('bdPri').value, due: $('bdWhen').value,
+      let x = {title: $('bdName').value.trim(), desc: $('bdDesc').value.trim(), col: $('bdCol').value, pri: $('bdPri').value, due: $('bdWhen').value,
         color: (document.querySelector('#bddlg [name=bdColor]:checked') || {}).value || '',
         tags: [...new Set($('bdTags').value.split(/[,，]/).map(t => t.trim().replace(/^#/, '')).filter(Boolean))].slice(0, 8), f};
+      try { x = bdCardFromApi(await api(`/board/projects/${p.id}/cards` + (bdEdit >= 0 ? '/' + cs[bdEdit].id : ''), bdEdit >= 0 ? 'PUT' : 'POST', bdCardBody(x))); }
+      catch (err) { alert(err.message); return; }
       let at;
       if (bdEdit >= 0 && cs[bdEdit].col === x.col) { cs[bdEdit] = x; at = bdEdit; } // ขั้นตอนเดิม = คงตำแหน่งเดิม
       else { if (bdEdit >= 0) cs.splice(bdEdit, 1); cs.push(x); at = cs.length - 1; } // ใหม่/ย้ายขั้นตอน = ไปท้ายคอลัมน์
-      bdSave(); $('bddlg').close(); bdRender(at);
+      $('bddlg').close(); bdRender(at);
     };
     const b = $('bdBoard');
     b.addEventListener('pointerdown', bdDown);
@@ -260,7 +297,7 @@ Pages.board = {
       const cs = P().cards;
       if (t.dataset.bdadd) bdOpen(-1, t.dataset.bdadd);
       else if (t.dataset.bdedit) bdOpen(+t.dataset.bdedit);
-      else if (t.dataset.bddel && await confirmDel(`ลบงาน "${cs[+t.dataset.bddel].title}"?`)) { cs.splice(+t.dataset.bddel, 1); bdSave(); bdRender(); }
+      else if (t.dataset.bddel && await confirmDel(`ลบงาน "${cs[+t.dataset.bddel].title}"?`)) { try { await api(`/board/projects/${P().id}/cards/${cs[+t.dataset.bddel].id}`, 'DELETE'); } catch (err) { return alert(err.message); } cs.splice(+t.dataset.bddel, 1); bdRender(); }
     };
     // ตั้งค่าโปรเจกต์: พิมพ์ = แก้สำเนา, ปุ่ม = เพิ่ม/ลบ/สลับแถวแล้ววาดใหม่
     $('bdpform').oninput = e => {
@@ -282,7 +319,8 @@ Pages.board = {
       if (t.id === 'bdpDel') {
         const p = P();
         if (await confirmDel(`ลบโปรเจกต์ "${p.name}" และงานทั้งหมด ${p.cards.length} งาน? ย้อนกลับไม่ได้`)) {
-          bd.projects.splice(bd.projects.indexOf(p), 1); bd.cur = bd.projects[0].id; bdSave(); $('bdpdlg').close(); bdRender();
+          try { await api('/board/projects/' + p.id, 'DELETE'); } catch (err) { return alert(err.message); }
+          bd.projects = bd.projects.filter(q => q.id !== p.id); bd.cur = bd.projects[0].id; $('bdpdlg').close(); $('bdProj').value = bd.cur; $('bdProj').onchange({target: $('bdProj')});
         }
         return;
       }
@@ -295,5 +333,5 @@ Pages.board = {
     };
     $('bdpform').onsubmit = bdpSave;
   },
-  render() { bdRender(); },
+  render() { bdLoad(); },
 };
